@@ -2,7 +2,7 @@
 
 Scrollytelling websites of Irish mythology.
 
-The first story is **Bradán an Feasa, the Salmon of Knowledge**: six illustrated scenes,
+The first story is **An Bradán Feasa, the Salmon of Knowledge**: six illustrated scenes,
 read or listened to, that you scroll through. It opens on a 3D title you fly through
 into the Well of Segais.
 
