@@ -10,7 +10,7 @@ import os from 'node:os';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const dir = process.argv[2] ?? path.join(os.homedir(), 'Library/Fonts');
 const out = path.resolve(here, '../public/3d');
-const TEXT = 'The Salmon of Knowledge Bradán an Feasa';
+const TEXT = 'The Salmon of Knowledge An Bradán Feasa';
 const WEIGHTS = { 300: 'Light' }; // the 3D title uses Light only
 
 const r = (n) => Math.round(n * 10) / 10;
