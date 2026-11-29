@@ -17,7 +17,7 @@ const NUDGE_MS = 1500;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const pad = (n) => String(n).padStart(2, '0');
 
-export function createProgress(el, rail) {
+export function createProgress(el, rail, onPosition = () => {}) {
   const count = el.querySelector('.progress__count');
   const capsule = rail.querySelector('.rail__capsule');
   const number = rail.querySelector('.rail__number');
@@ -109,6 +109,7 @@ export function createProgress(el, rail) {
     // no chapter yet on the splash: the counter fades in as the first stretch fills
     count.textContent = `${pad(clamp(Math.round(pos), 1, total))} / ${pad(total)}`;
     count.style.opacity = clamp((pos - 0.3) / 0.4, 0, 1);
+    onPosition(pos);
     if (moving) wake();
   }
 

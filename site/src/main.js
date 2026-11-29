@@ -8,6 +8,7 @@ import { strings, applyStrings } from './i18n.js';
 import { buildTitle, fontsReady, animateTitle, showTitle } from './title.js';
 import { createPortal } from './portal.js';
 import { createProgress } from './progress.js';
+import { createSoundscape } from './soundscape.js';
 
 // Initialize Vercel Web Analytics, and real visitors' load and response times
 inject();
@@ -27,7 +28,9 @@ let title = null; // { chars, portal } for the current language
 let portal = null; // 2D zoom (fallback)
 let splash3d = null; // 3D title, salmon and fly-through
 let introTl = null;
-const progress = createProgress(document.querySelector('.progress'), document.querySelector('.rail'));
+const soundscape = createSoundscape();
+if (import.meta.env.DEV) window.soundscape = soundscape;
+const progress = createProgress(document.querySelector('.progress'), document.querySelector('.rail'), soundscape.setPosition);
 
 // With motion off there is no zoom to report progress, so the plain scroll does.
 let plainProgress = null;
@@ -125,11 +128,12 @@ for (const b of document.querySelectorAll('[data-lang]')) {
 }
 
 // ---- Sound -----------------------------------------------------------------
-// No audio files yet: this holds the state the scenes will listen to.
+// The rain and pipes follow the reading position (see soundscape.js).
 function renderSound() {
   soundBtn.setAttribute('aria-pressed', String(state.sound));
   setIcon(soundBtn, state.sound ? 'volume-2' : 'volume-x');
   root.dataset.sound = state.sound ? 'on' : 'off';
+  soundscape.setEnabled(state.sound);
 }
 soundBtn.addEventListener('click', () => {
   state.sound = !state.sound;
