@@ -67,7 +67,8 @@ function impulse(ctx, seconds = 4) {
 
 // `onPlaying` is told whenever sound really starts or stops: browsers hold audio back until
 // the reader has clicked, tapped or pressed a key, however long it has been enabled.
-export function createSoundscape(onPlaying = () => {}) {
+// All the music downloads together, once `ready` resolves.
+export function createSoundscape(onPlaying = () => {}, ready = Promise.resolve()) {
   let ctx = null;
   let nodes = null;
   let pos = 0;
@@ -122,7 +123,8 @@ export function createSoundscape(onPlaying = () => {}) {
     const { url, levels } = LAYERS[key];
     const layer = (nodes.layers[key] = { gain: null });
     try {
-      const r = await fetch(url, { priority: 'low' }); // the pictures come first
+      await ready;
+      const r = await fetch(url, { priority: 'low' });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       layer.buffer = await ctx.decodeAudioData(await r.arrayBuffer());
       const gain = ctx.createGain();

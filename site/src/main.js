@@ -40,11 +40,15 @@ let title = null; // { chars, portal } for the current language
 let portal = null; // 2D zoom (fallback)
 let splash3d = null; // 3D title, salmon and fly-through
 let introTl = null;
+// The music waits for the opening picture: on a slow connection 6 MB of audio would hold up
+// the salmon and the 3D version by half a minute.
+let openingShown;
+const opening = new Promise((resolve) => (openingShown = resolve));
 let playing = false; // whether the browser is really letting the music out
 const soundscape = createSoundscape((on) => {
   playing = on;
   showSound();
-});
+}, opening);
 if (import.meta.env.DEV) window.soundscape = soundscape;
 const progress = createProgress(document.querySelector('.progress'), document.querySelector('.rail'), (pos) => {
   soundscape.setPosition(pos);
@@ -371,5 +375,9 @@ renderLang();
 renderMotion();
 renderSound();
 makeRain();
-setupTitle({ animate: state.motion === 'on' });
+setupTitle({ animate: state.motion === 'on' }).finally(() => {
+  // by 2 s into the intro the salmon is in view; the timer covers an intro that is cut short
+  if (introTl) introTl.call(openingShown, null, 2);
+  setTimeout(openingShown, introTl ? 6000 : 500);
+});
 requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('ready')));

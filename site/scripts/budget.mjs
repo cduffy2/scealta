@@ -16,6 +16,7 @@ const budgets = [
   [/^assets\/splash3d-.*\.js$/, 200 * KB, '3D chunk'],
   [/^assets\/.*\.css$/, 8 * KB, 'CSS, render-blocking'],
   [/^3d\/salmon\.glb$/, 600 * KB, 'the salmon, which holds up the opening'],
+  [/^audio\/.*\.mp3$/, 1200 * KB, 'one part of the music'],
   [/^images\/.*-1600\.(webp|avif)$/, 600 * KB, 'phone-sized painting'],
 ];
 
