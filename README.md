@@ -39,7 +39,8 @@ npm run build      # production build in site/dist
 ## Credits
 
 Retold, designed and developed by Ciarán Duffy. Illustrations generated with Midjourney,
-art-directed by Ciarán Duffy. Type: Gaillimh by Unthink for Galway 2020, BioRhyme by Aoife
+art-directed by Ciarán Duffy. Original music by
+[Kev Sheridan](https://soundcloud.com/kevsheridan). Type: Gaillimh by Unthink for Galway 2020, BioRhyme by Aoife
 Mooney.
 
 ## Performance

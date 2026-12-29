@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-motion="on" data-mode="read">
+<html lang="en" data-motion="on">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -13,11 +13,7 @@
       // the 3D version is likely to run. Only cheap checks here: a test GL context would hold
       // up the first paint. main.js makes the real test, and startDOM undoes this if it fails.
       (function () {
-        var motion;
-        try {
-          motion = (JSON.parse(localStorage.getItem('bradan-prefs')) || {}).motion;
-        } catch (e) {}
-        var on = (motion || (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : 'on')) === 'on';
+        var on = !matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (on && window.WebGL2RenderingContext) document.documentElement.classList.add('flat-off');
       })();
     </script>
@@ -32,9 +28,9 @@
         </ol>
       </nav>
       <div class="controls">
-        <button class="pill" type="button" data-control="sound" aria-pressed="false">
-          <i data-lucide="volume-x" aria-hidden="true"></i>
-          <span class="pill__label" data-i18n="sound">Sound</span>
+        <button class="pill" type="button" data-control="music" data-icons="music music-off" aria-pressed="false">
+          <i data-lucide="music-off" aria-hidden="true"></i>
+          <span class="pill__label" data-i18n="music">Music</span>
         </button>
         <div class="segmented" role="group" aria-label="Language" data-i18n-aria="language">
           <button type="button" class="segmented__item" data-lang="ga" aria-pressed="false" lang="ga"><span>GA</span></button>
@@ -75,17 +71,11 @@
         </div>
 
         <div class="splash__choice">
-          <div class="splash__buttons">
-            <button class="button button--filled" type="button" data-choose="listen">
-              <i data-lucide="headphones" aria-hidden="true"></i>
-              <span data-i18n="listen">Listen to the story</span>
-            </button>
-            <button class="button" type="button" data-choose="read">
-              <i data-lucide="book-open" aria-hidden="true"></i>
-              <span data-i18n="read">Read the story</span>
-            </button>
-          </div>
-          <p class="label label--muted" data-i18n="switchAnyTime">You can switch at any time</p>
+          <!-- an invitation to scroll; a tap or the Enter key glides there too -->
+          <button class="cue" type="button" data-begin>
+            <span class="label" data-i18n="begin">Scroll to begin</span>
+            <span class="cue__line" aria-hidden="true"></span>
+          </button>
         </div>
       </section>
 
@@ -192,20 +182,20 @@
           <section class="credits__group">
             <h2 class="label credits__head" data-i18n="creditsSite">Site</h2>
             <p data-i18n="creditsSiteBody">Designed and developed by Ciarán Duffy</p>
-            <a class="label credits__link" href="https://duff.work" target="_blank" rel="noopener">duff.work<i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+            <p><a class="credits__link" href="https://duff.work" target="_blank" rel="noopener">duff.work<i data-lucide="arrow-up-right" aria-hidden="true"></i></a></p>
           </section>
           <section class="credits__group">
             <h2 class="label credits__head" data-i18n="creditsStory">Story</h2>
             <p data-i18n="creditsStoryBody">A retelling of An Bradán Feasa (The Salmon of Knowledge) from the Fenian Cycle, woven with the older tale of Fintan mac Bóchra.</p>
           </section>
           <section class="credits__group">
-            <h2 class="label credits__head" data-i18n="creditsType">Type</h2>
+            <h2 class="label credits__head" data-i18n="creditsType">Typography</h2>
             <p>Gaillimh by Unthink, for Galway 2020</p>
-            <p>BioRhyme by Aoife Mooney</p>
+            <p>BioRhyme by <a class="credits__link" href="https://www.aoifemooney.org/biorhyme" target="_blank" rel="noopener">Aoife Mooney<i data-lucide="arrow-up-right" aria-hidden="true"></i></a></p>
           </section>
           <section class="credits__group">
             <h2 class="label credits__head" data-i18n="creditsArt">Images and sound</h2>
-            <p data-i18n="creditsArtBody">Base illustrations created with Midjourney, original music by Ciarán Duffy</p>
+            <p><span data-i18n="creditsArtBody">Base illustrations created with Midjourney, original music by</span> <a class="credits__link" href="https://soundcloud.com/kevsheridan" target="_blank" rel="noopener">Kev Sheridan<i data-lucide="arrow-up-right" aria-hidden="true"></i></a></p>
           </section>
         </div>
       </div>
@@ -229,9 +219,10 @@
 
     <div class="corner">
       <span class="label corner__scroll" aria-hidden="true"><span data-i18n="scroll">Scroll</span> <i data-lucide="arrow-down"></i></span>
-      <button class="pill" type="button" data-control="motion" aria-pressed="false">
-        <i data-lucide="pause" aria-hidden="true"></i>
-        <span class="pill__label" data-i18n="pauseMotion">Pause motion</span>
+      <!-- narrow screens: the music control sits here, in reach of a thumb, not in the top bar -->
+      <button class="pill" type="button" data-control="music" data-icons="volume-2 volume-x" aria-pressed="false">
+        <i data-lucide="volume-x" aria-hidden="true"></i>
+        <span class="pill__label" data-i18n="music">Music</span>
       </button>
     </div>
 

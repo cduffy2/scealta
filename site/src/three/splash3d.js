@@ -49,7 +49,7 @@ const SPLIT = 0.55; // share of the flight spent approaching the title
 // the start), then scene 01's text comes in and the dive starts straight after.
 const FLIGHT = 0.907;
 const TEXT_IN = [0.945, 0.985];
-const LANDED = 0.99; // scene 01 fully in: where the Listen / Read buttons land
+const LANDED = 0.99; // scene 01 fully in: where the scroll cue lands
 const SWIM_OFF = [0.007, 0.293];
 // The whole pin, in screen heights of scroll. Scene 01 keeps its first S1 (all the
 // fractions above are of that), then the dive and scene 02 follow. Each scene's way out starts
@@ -83,7 +83,7 @@ const ARRIVALS = [
   arrival(PULL6[0], TEXT6_IN),
 ];
 const LET_GO = 0.1; // how far back before an arrival undoes itself, so a nudge back doesn't
-// The Listen / Read buttons glide down to scene 01 rather than jump, so the fly-through the
+// The scroll cue glides down to scene 01 rather than jump, so the fly-through the
 // title can be watched: this long, in seconds, slow to start and slow to land.
 const GUIDE_DURATION = 6;
 const GUIDE_EASE = 'power2.inOut';
@@ -166,6 +166,8 @@ export async function createSplash3D({ splash, host, titleEl, getTitle, salmonEl
   let progress = 0;
   const intro = { salmon: 0, exit: 0, letters: null }; // salmon offset (in view widths), per-letter progress
   const fish = { under: false, k: 0 }; // under: he's in scene 02, k: view widths right of his place there
+  const laid = { w: 0, h: 0 }; // the frame's size at the last layout
+  const cueAt = { x: 0, y: 0, world: new THREE.Vector3(), now: new THREE.Vector3() };
   let poses = null; // the salmon's place on the splash and in scene 02
   let entry = null; // where Finegas's line goes into the river (world), once the way in to scene 04 starts
   let trigger = null;
@@ -219,6 +221,8 @@ export async function createSplash3D({ splash, host, titleEl, getTitle, salmonEl
   function layout() {
     const W = splash.clientWidth;
     const H = splash.clientHeight;
+    laid.w = W;
+    laid.h = H;
     renderer.setSize(W, H, false);
     camera.aspect = W / H;
     // Field of view as a dolly-zoom: at the end it is the plate's cover framing (view
@@ -264,6 +268,11 @@ export async function createSplash3D({ splash, host, titleEl, getTitle, salmonEl
     const su = (sd * t2) / H;
     const cx = sr.left - fr.left + sr.width / 2;
     const cy = sr.top - fr.top + sr.height / 2;
+    // the scroll cue hangs in the salmon's plane, so he never swells over it as the camera nears
+    const cue = document.querySelector(fade);
+    cueAt.x = cue.offsetLeft + cue.offsetWidth / 2;
+    cueAt.y = cue.offsetTop;
+    cueAt.world.set(start.x + (cueAt.x - W / 2) * su, start.y + (H / 2 - cueAt.y) * su, TITLE_Z + 0.4);
     // scene 02 sits around the camera's rest under the pool
     const pool = new THREE.Vector2(hole.x + scene01.pool.x, hole.y + scene01.pool.y);
     scene02.group.position.set(pool.x, pool.y, END_Z);
@@ -478,12 +487,20 @@ export async function createSplash3D({ splash, host, titleEl, getTitle, salmonEl
     const peak = (geo.size * 0.6) ** 2 * 0.7; // scales with the letter size so the glow looks the same on every screen
     well.intensity = peak * (through ? 1 - smoothstep(SPLIT, SPLIT + 0.12, p) : 0.92 * near ** 3); // dark at rest, like the scene
     // ScrollTrigger reports tiny progress values while it measures; ignore those
-    const a = p < 0.002 ? 1 : 1 - THREE.MathUtils.clamp(p / 0.18, 0, 1);
+    const a = p < 0.002 ? 1 : 1 - THREE.MathUtils.clamp(p / 0.12, 0, 1);
     // leaves the intro alone until scrolling starts; once it has, the intro's fade in (if it
     // hasn't run yet, as when the page opens part way down) mustn't bring them back
     if (a !== lastFade) {
       if (a < 1) gsap.killTweensOf(fade);
-      gsap.set(fade, { autoAlpha: a, y: 0 });
+      let x = 0;
+      let y = 0;
+      if (a > 0 && a < 1) {
+        camera.updateMatrixWorld();
+        const at = cueAt.now.copy(cueAt.world).project(camera);
+        x = ((at.x + 1) / 2) * splash.clientWidth - cueAt.x;
+        y = ((1 - at.y) / 2) * splash.clientHeight - cueAt.y;
+      }
+      gsap.set(fade, { autoAlpha: a, x, y });
     }
     lastFade = a;
   }
@@ -669,6 +686,8 @@ export async function createSplash3D({ splash, host, titleEl, getTitle, salmonEl
         onUpdate: (self) => follow(self.progress),
         // a new layout, or a page opened part way down: straight there, with no arrival to watch
         onRefresh: (self) => {
+          // after a resize the pinned frame only takes its new size here
+          if (splash.clientWidth !== laid.w || splash.clientHeight !== laid.h) layout();
           catching = false;
           arriving = null;
           follow(self.progress);
@@ -677,7 +696,7 @@ export async function createSplash3D({ splash, host, titleEl, getTitle, salmonEl
         },
       });
     },
-    // jump to where scene 01 is fully in (the Listen / Read buttons)
+    // jump to where scene 01 is fully in (the scroll cue)
     goToScene(behavior = 'smooth') {
       if (!trigger) return;
       const top = trigger.start + (trigger.end - trigger.start) * ((LANDED * S1) / TOTAL);
@@ -700,7 +719,7 @@ export async function createSplash3D({ splash, host, titleEl, getTitle, salmonEl
       for (const e of WAKE) window.removeEventListener(e, wake);
       trigger?.kill(true);
       trigger = null;
-      gsap.set(fade, { clearProps: 'opacity,visibility' });
+      gsap.set(fade, { clearProps: 'opacity,visibility,transform' });
       io.disconnect();
       window.removeEventListener('resize', onResize);
       renderer.setAnimationLoop(null);

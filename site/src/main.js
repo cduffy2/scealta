@@ -2,12 +2,13 @@ import { inject } from '@vercel/analytics';
 import { injectSpeedInsights } from '@vercel/speed-insights';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { createIcons, VolumeX, Volume2, Headphones, BookOpen, Pause, Play, ArrowDown, ArrowUp, ArrowUpRight, ChevronRight } from 'lucide';
-import { state, save } from './state.js';
+import { createIcons, VolumeX, Volume2, Music, ArrowDown, ArrowUp, ArrowUpRight, ChevronRight } from 'lucide';
+import { state, save, reducedMotion } from './state.js';
 import { strings, applyStrings } from './i18n.js';
 import { buildTitle, fontsReady, animateTitle, showTitle } from './title.js';
 import { createPortal } from './portal.js';
 import { createProgress } from './progress.js';
+import { createSoundscape } from './soundscape.js';
 
 // Initialize Vercel Web Analytics, and real visitors' load and response times
 inject();
@@ -15,10 +16,22 @@ injectSpeedInsights();
 
 gsap.registerPlugin(ScrollTrigger);
 
-const icons = { VolumeX, Volume2, Headphones, BookOpen, Pause, Play, ArrowDown, ArrowUp, ArrowUpRight, ChevronRight };
+// Lucide's note, struck through: the set has no "music off" of its own
+const [svg, attrs] = Music;
+const MusicOff = [
+  svg,
+  attrs,
+  [
+    ['path', { d: 'M9 18V9' }],
+    ['path', { d: 'M9 5l12-2v12' }],
+    ['circle', { cx: '6', cy: '18', r: '3' }],
+    ['path', { d: 'M15.4 14.6A3 3 0 0 0 19.5 18.6' }],
+    ['path', { d: 'm2 2 20 20' }],
+  ],
+];
+const icons = { VolumeX, Volume2, Music, MusicOff, ArrowDown, ArrowUp, ArrowUpRight, ChevronRight };
 const root = document.documentElement;
-const soundBtn = document.querySelector('[data-control="sound"]');
-const motionBtn = document.querySelector('[data-control="motion"]');
+const musicBtns = document.querySelectorAll('[data-control="music"]'); // top bar, and the corner on narrow screens
 const splash = document.getElementById('splash');
 const titleEl = document.getElementById('splash-title');
 const portalEl = splash.querySelector('.portal');
@@ -27,7 +40,16 @@ let title = null; // { chars, portal } for the current language
 let portal = null; // 2D zoom (fallback)
 let splash3d = null; // 3D title, salmon and fly-through
 let introTl = null;
-const progress = createProgress(document.querySelector('.progress'), document.querySelector('.rail'));
+let playing = false; // whether the browser is really letting the music out
+const soundscape = createSoundscape((on) => {
+  playing = on;
+  showSound();
+});
+if (import.meta.env.DEV) window.soundscape = soundscape;
+const progress = createProgress(document.querySelector('.progress'), document.querySelector('.rail'), (pos) => {
+  soundscape.setPosition(pos);
+  root.classList.toggle('past-splash', pos > 0.5);
+});
 
 // With motion off there is no zoom to report progress, so the plain scroll does.
 let plainProgress = null;
@@ -112,7 +134,6 @@ function renderLang() {
   applyStrings(state.lang);
   progress.refresh(); // the rail names the next scene
   for (const b of document.querySelectorAll('[data-lang]')) b.setAttribute('aria-pressed', String(b.dataset.lang === state.lang));
-  renderMotion(); // its label is language-dependent
 }
 for (const b of document.querySelectorAll('[data-lang]')) {
   b.addEventListener('click', () => {
@@ -125,26 +146,42 @@ for (const b of document.querySelectorAll('[data-lang]')) {
 }
 
 // ---- Sound -----------------------------------------------------------------
-// No audio files yet: this holds the state the scenes will listen to.
-function renderSound() {
-  soundBtn.setAttribute('aria-pressed', String(state.sound));
-  setIcon(soundBtn, state.sound ? 'volume-2' : 'volume-x');
-  root.dataset.sound = state.sound ? 'on' : 'off';
+// The music follows the reading position (see soundscape.js).
+// It starts by itself where the browser allows it; elsewhere, with the reader's first click,
+// tap or key press. The buttons show what is really playing, so until then they read "off".
+const musicOn = () => state.sound && playing;
+function showSound() {
+  const on = musicOn();
+  for (const b of musicBtns) {
+    b.setAttribute('aria-pressed', String(on));
+    setIcon(b, b.dataset.icons.split(' ')[on ? 0 : 1]);
+  }
+  root.dataset.sound = on ? 'on' : 'off';
 }
-soundBtn.addEventListener('click', () => {
-  state.sound = !state.sound;
-  renderSound();
-});
+function renderSound() {
+  showSound();
+  soundscape.setEnabled(state.sound && !document.hidden); // quiet while another tab is in front
+}
+for (const b of musicBtns) {
+  b.addEventListener('click', () => {
+    state.sound = !musicOn();
+    save();
+    renderSound();
+  });
+}
+for (const type of ['pointerup', 'keydown', 'click']) {
+  document.addEventListener(type, (e) => {
+    if (state.sound && !playing && !e.target.closest?.('[data-control="music"]')) renderSound();
+  });
+}
+document.addEventListener('visibilitychange', renderSound);
 
 // ---- Motion ----------------------------------------------------------------
-// Off (button or system setting): CSS animations hold still, the intro jumps to its end,
+// Off (the system's reduced motion setting): CSS animations hold still, the intro jumps to its end,
 // and the zoom through the title becomes a plain scroll.
 function renderMotion() {
   const off = state.motion === 'off';
   root.dataset.motion = state.motion;
-  motionBtn.setAttribute('aria-pressed', String(off));
-  motionBtn.querySelector('.pill__label').textContent = strings[state.lang][off ? 'playMotion' : 'pauseMotion'];
-  setIcon(motionBtn, off ? 'play' : 'pause');
   if (!title) return; // first render, before the title exists
   if (off) {
     introTl?.progress(1); // never leave the title half-drawn
@@ -160,45 +197,35 @@ function renderMotion() {
     setupTitle({ animate: false }); // try 3D again, or re-enable the 2D zoom
   }
 }
-motionBtn.addEventListener('click', () => {
-  state.motion = state.motion === 'off' ? 'on' : 'off';
-  save();
+reducedMotion.addEventListener('change', () => {
+  state.motion = reducedMotion.matches ? 'off' : 'on';
   renderMotion();
 });
 
-// ---- Read or listen --------------------------------------------------------
-for (const b of document.querySelectorAll('[data-choose]')) {
-  b.addEventListener('click', () => {
-    state.mode = b.dataset.choose;
-    root.dataset.mode = state.mode;
-    if (state.mode === 'listen' && !state.sound) {
-      state.sound = true; // this click is the gesture that lets the browser play audio
-      renderSound();
-    }
-    save();
-    if (splash3d) return splash3d.goToScene(state.motion === 'off' ? 'auto' : 'smooth');
-    const target = document.getElementById('scene-01');
-    target.focus({ preventScroll: true });
-    if (state.motion === 'off') return target.scrollIntoView({ behavior: 'auto' });
-    // a slow glide through the 2D zoom, as in 3D; the reader's own scroll takes over
-    const pos = { y: window.scrollY };
-    const glide = gsap.to(pos, {
-      y: target.getBoundingClientRect().top + window.scrollY,
-      duration: 6,
-      ease: 'power2.inOut',
-      onUpdate: () => window.scrollTo(0, pos.y),
-    });
-    const stop = () => {
-      glide.kill();
-      for (const e of ['wheel', 'touchstart', 'keydown']) window.removeEventListener(e, stop);
-    };
-    for (const e of ['wheel', 'touchstart', 'keydown']) window.addEventListener(e, stop, { passive: true });
-    glide.eventCallback('onComplete', stop);
+// ---- Begin -----------------------------------------------------------------
+document.querySelector('[data-begin]').addEventListener('click', () => {
+  if (splash3d) return splash3d.goToScene(state.motion === 'off' ? 'auto' : 'smooth');
+  const target = document.getElementById('scene-01');
+  target.focus({ preventScroll: true });
+  if (state.motion === 'off') return target.scrollIntoView({ behavior: 'auto' });
+  // a slow glide through the 2D zoom, as in 3D; the reader's own scroll takes over
+  const pos = { y: window.scrollY };
+  const glide = gsap.to(pos, {
+    y: target.getBoundingClientRect().top + window.scrollY,
+    duration: 6,
+    ease: 'power2.inOut',
+    onUpdate: () => window.scrollTo(0, pos.y),
   });
-}
+  const stop = () => {
+    glide.kill();
+    for (const e of ['wheel', 'touchstart', 'keydown']) window.removeEventListener(e, stop);
+  };
+  for (const e of ['wheel', 'touchstart', 'keydown']) window.addEventListener(e, stop, { passive: true });
+  glide.eventCallback('onComplete', stop);
+});
 
 // ---- Credits ---------------------------------------------------------------
-// The chapter progress and pause button make way once the credits are in view, and the link
+// The chapter progress and scroll cue make way once the credits are in view, and the link
 // at the bottom goes back to the title (the pinned 3D journey included).
 new IntersectionObserver(([e]) => root.classList.toggle('at-end', e.isIntersecting)).observe(document.getElementById('credits'));
 document.querySelector('[data-back-to-top]').addEventListener('click', (e) => {
@@ -319,7 +346,7 @@ async function start3D({ animate }) {
     splash3d = null;
     root.classList.remove('is-3d');
     moveCopy(false);
-    gsap.set('.splash__choice', { clearProps: 'opacity,visibility' });
+    gsap.set('.splash__choice', { clearProps: 'opacity,visibility,transform' });
     return false;
   }
   portal?.disableZoom();
@@ -339,9 +366,9 @@ async function setupTitle({ animate }) {
   startDOM({ animate: animate && state.motion === 'on' });
 }
 
-root.dataset.mode = state.mode;
 createIcons({ icons, nameAttr: 'data-lucide' });
 renderLang();
+renderMotion();
 renderSound();
 makeRain();
 setupTitle({ animate: state.motion === 'on' });

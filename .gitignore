@@ -11,3 +11,6 @@ renders/
 # editor / tool leftovers
 .aider*
 *.pkg
+
+# third-party audio used for sketching only; not cleared for publishing
+assets/music/*/Samples/Imported/
