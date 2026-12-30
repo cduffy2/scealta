@@ -11,19 +11,18 @@ function load() {
 }
 
 const saved = load();
-const systemReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 export const state = {
   lang: saved.lang === 'ga' ? 'ga' : 'en',
-  motion: saved.motion ?? (systemReducedMotion ? 'off' : 'on'),
-  mode: saved.mode === 'listen' ? 'listen' : 'read',
-  // Sound always starts off: browsers only allow audio after the reader acts.
-  sound: false,
+  motion: reducedMotion.matches ? 'off' : 'on', // the system setting decides
+  // Music plays unless the reader has turned it off, now or on an earlier visit.
+  sound: saved.music !== false,
 };
 
 export function save() {
   try {
-    localStorage.setItem(KEY, JSON.stringify({ lang: state.lang, motion: state.motion, mode: state.mode }));
+    localStorage.setItem(KEY, JSON.stringify({ lang: state.lang, music: state.sound }));
   } catch {
     /* storage unavailable: preferences last for this visit only */
   }

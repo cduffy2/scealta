@@ -65,7 +65,7 @@
 
 .splash__salmon {
   grid-row: 3;
-  width: min(820px, 64vw);
+  width: min(820px, 64vw, max(360px, 170svh - 500px)); /* smaller on short windows, to leave room for the scroll cue */
   /* the fish drifts gently, never essential to the story */
   animation: drift 7s ease-in-out infinite alternate;
 }
@@ -84,9 +84,38 @@
   justify-items: center;
   gap: 18px;
 }
-.splash__buttons {
-  display: flex;
+/* Scroll cue: a drop of light runs down a thin line, like the rain behind it */
+.cue {
+  display: grid;
+  justify-items: center;
   gap: 16px;
+  padding: 8px 16px; /* a comfortable target around small type */
+  color: var(--parchment);
+}
+.cue__line {
+  position: relative;
+  width: 2px;
+  border-radius: 2px;
+  height: 48px;
+  overflow: hidden;
+  background: linear-gradient(180deg, rgb(185 216 74 / 0.4), rgb(185 216 74 / 0.08));
+}
+.cue__line::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 24px;
+  background: linear-gradient(180deg, transparent, var(--glow));
+  transform: translateY(-24px);
+  animation: cue 2.8s cubic-bezier(0.45, 0, 0.35, 1) infinite;
+}
+@keyframes cue {
+  0% { transform: translateY(-24px); }
+  70%, 100% { transform: translateY(48px); }
+}
+/* held still: just the line, bright at the foot */
+html[data-motion='off'] .cue__line {
+  background: linear-gradient(180deg, rgb(185 216 74 / 0.1), var(--glow));
 }
 
 /* Rain: thin glow-green streaks, generated in main.js */
@@ -460,14 +489,6 @@ html[data-motion='off'] .rail * {
     grid-row: 4;
     padding: 0 var(--gutter);
   }
-  .splash__buttons {
-    flex-direction: column;
-    width: 100%;
-    gap: 12px;
-  }
-  .button {
-    width: 100%;
-  }
 }
 
 /* ---- 3D splash ------------------------------------------------------------ */
@@ -486,6 +507,12 @@ html[data-motion='off'] .rail * {
    but the 3D versions are what you see. */
 .is-3d .splash__title {
   color: transparent;
+  -webkit-user-select: none;
+  user-select: none; /* a selection would show it */
+}
+/* the splash stays pinned under every scene: its title goes once you've left it */
+.is-3d.past-splash .splash__title {
+  visibility: hidden;
 }
 .is-3d .splash__salmon {
   visibility: hidden;

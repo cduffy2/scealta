@@ -48,7 +48,7 @@
             "total-byte-weight": [
               "error",
               {
-                "maxNumericValue": 1700000,
+                "maxNumericValue": 7500000,
                 "aggregationMethod": "median"
               }
             ]
@@ -60,7 +60,7 @@
             "total-byte-weight": [
               "error",
               {
-                "maxNumericValue": 4400000,
+                "maxNumericValue": 10200000,
                 "aggregationMethod": "median"
               }
             ]

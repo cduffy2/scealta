@@ -65,6 +65,10 @@
   font-size: 15px;
   line-height: 1.6;
 }
+/* lines in one group sit as close as wrapped text: only the heading gets the gap */
+.credits__group p:not(.label) + p:not(.label) {
+  margin-top: -12px;
+}
 .credits__head {
   color: var(--glow);
 }
@@ -149,14 +153,16 @@
   }
 }
 
-/* the chapter progress and pause button make way for the credits */
+/* the chapter progress and scroll cue make way for the credits; so does the corner's music
+   button, unless music is playing */
 .progress,
-.corner {
+.corner__scroll {
   transition: opacity 0.4s, visibility 0.4s;
 }
 html.at-end .progress,
 html.at-end .rail,
-html.at-end .corner {
+html.at-end .corner__scroll,
+html.at-end:not([data-sound='on']) .corner {
   opacity: 0;
   visibility: hidden;
 }
