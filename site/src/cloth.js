@@ -6,18 +6,18 @@ import { state, reducedMotion } from './state.js';
 
 // Try these out at /?tune, then paste the copied settings here.
 export const settings = {
-  pull: 1, // how strongly the cursor draws the cloth
-  reach: 150, // how far away it's felt, in px
+  pull: 0.5, // how strongly the cursor draws the cloth
+  reach: 120, // how far away it's felt, in px
   thickness: 0.5, // from water (0) to honey (1)
-  soft: 4.5, // blur on the towels that aren't in focus
+  soft: 3, // blur on the towels that aren't in focus
   grow: 0.14, // how much the one in focus grows
   breeze: 0.4,
   folds: 1, // how deep the cloth folds as it hangs
-  ripples: 1, // the swell and ripples under the cursor
+  ripples: 0.2, // the swell and ripples under the cursor
   sag: 1, // how much the line gives
-  faded: 0.45, // how washed out the stories still to come are
+  faded: 0.7, // how washed out the stories still to come are
   linen: 1, // how rough the weave looks
-  colour: true, // the page takes the colours of the story in focus
+  colour: false, // the page takes the colours of the story in focus
 };
 const RATIO = 515 / 330; // a towel's height to its width
 const REST = { page: '#f6f3ea', ink: '#10140a' };
