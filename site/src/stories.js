@@ -18,7 +18,7 @@ export const stories = [
   },
   {
     id: 'lir',
-    title: { en: 'The Children of Lir', ga: 'Clann Lir' },
+    title: { en: 'The Children of Lir', ga: 'Oidhe Chlainne Lir' },
     about: {
       en: 'Four children are turned into swans by their stepmother. They have nine hundred years to spend on the water.',
       ga: 'Déanann a leasmháthair ealaí de cheathrar páistí. Tá naoi gcéad bliain le caitheamh acu ar an uisce.',
@@ -29,7 +29,7 @@ export const stories = [
   },
   {
     id: 'tir',
-    title: { en: 'The Land of Youth', ga: 'Tír na nÓg' },
+    title: { en: 'The Land of Youth', ga: 'Oisín i dTír na nÓg' },
     about: {
       en: 'Oisín rides away with Niamh to a land where nobody grows old. Then he gets homesick.',
       ga: 'Imíonn Oisín le Niamh go tír nach dtéann aon duine in aois inti. Ansin buaileann cumha é.',
@@ -51,7 +51,7 @@ export const stories = [
   },
   {
     id: 'setanta',
-    title: { en: 'The boy who became Cú Chulainn', ga: 'Setanta' },
+    title: { en: 'The boy who became Cú Chulainn', ga: 'An chaoi a fuair Cú Chulainn a ainm' },
     about: {
       en: 'A boy turns up late to a feast and has to fight the guard dog. He ends up taking its job, and its name.',
       ga: 'Tagann buachaill déanach chuig féasta agus bíonn air troid leis an gcú faire. Faigheann sé post an chon sa deireadh, agus a hainm.',
@@ -75,7 +75,7 @@ export const stories = [
   },
   {
     id: 'balor',
-    title: { en: 'The Eye of Balor', ga: 'Súil Bhalair' },
+    title: { en: 'The Eye of Balor', ga: 'Balor na Súile Nimhe' },
     about: {
       en: 'One look from Balor’s eye can kill an army. He has been told his own grandson will be the end of him.',
       ga: 'Maraíonn súil Bhalair arm iomlán le haon amharc amháin. Tá sé ráite leis gurb é a gharmhac féin a chuirfidh deireadh leis.',
