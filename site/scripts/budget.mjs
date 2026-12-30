@@ -12,7 +12,9 @@ const KB = 1024;
 
 // pattern, within dist, and the most any matching file may be
 const budgets = [
-  [/^assets\/index-.*\.js$/, 70 * KB, 'entry JS, on every visit'],
+  [/^assets\/landing-.*\.js$/, 5 * KB, 'landing page JS'],
+  [/^assets\/story-.*\.js$/, 70 * KB, 'story JS, on every visit'],
+  [/^images\/posters\/.*-620\.(webp|avif)$/, 90 * KB, 'poster'],
   [/^assets\/splash3d-.*\.js$/, 200 * KB, '3D chunk'],
   [/^assets\/.*\.css$/, 8 * KB, 'CSS, render-blocking'],
   [/^3d\/salmon\.glb$/, 600 * KB, 'the salmon, which holds up the opening'],

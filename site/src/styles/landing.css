@@ -1,0 +1,230 @@
+/* The landing page (Figma: Scealta - Style guide, Way back and footer). */
+@import './tokens.css';
+@import './base.css';
+
+:root {
+  --paper: #f6f3ea;
+  --ink: #10140a;
+  --mount: #efe7d5; /* the card each poster sits on */
+  --gutter: 60px;
+}
+html.night {
+  --paper: #1c0e45;
+  --ink: #f1d9a7;
+}
+
+html,
+body {
+  background: var(--paper);
+  color: var(--ink);
+  transition: background-color 0.8s, color 0.8s;
+}
+body {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-display);
+  font-weight: 500;
+}
+:focus-visible {
+  outline-color: currentColor;
+}
+
+.masthead {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  gap: 24px;
+  padding: 44px var(--gutter) 28px;
+}
+.masthead__logo {
+  margin: 0;
+  line-height: 0;
+}
+.logo {
+  width: clamp(280px, 30vw, 430px);
+  height: auto;
+}
+
+.segmented {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.segmented__item {
+  height: var(--segment-h);
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: var(--label-size);
+  line-height: 1;
+}
+.segmented__item[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.arrows {
+  display: flex;
+  grid-column: 2;
+  gap: 8px;
+  justify-content: flex-end;
+}
+.arrows[hidden] {
+  display: none;
+}
+.arrow {
+  display: grid;
+  width: var(--control-h);
+  height: var(--control-h);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px currentColor;
+  place-items: center;
+}
+.arrow:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.arrow svg {
+  width: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* one row that runs off the side; the posters shrink to keep the footer in view */
+.wall {
+  --w: clamp(230px, calc((100svh - 300px) * 0.64), 330px);
+  flex: 1;
+  overflow-x: auto;
+  scroll-padding-inline: var(--gutter);
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+.wall::-webkit-scrollbar {
+  display: none;
+}
+.posters {
+  display: flex;
+  gap: 48px;
+  width: max-content;
+  margin: 0;
+  padding: 12px var(--gutter);
+  list-style: none;
+}
+.posters li {
+  flex: none;
+  width: var(--w);
+  scroll-snap-align: start;
+}
+
+.poster {
+  display: block;
+  padding: 10px 10px 0;
+  background: var(--mount);
+  color: #17150f;
+  text-decoration: none;
+}
+.poster__art {
+  position: relative;
+  display: block;
+}
+.poster__art img {
+  width: 100%;
+}
+.poster__caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  font-size: 14px;
+  line-height: 1.2;
+}
+.poster__status {
+  flex: none;
+}
+a.poster {
+  transition: transform 0.4s var(--ease-out), box-shadow 0.4s var(--ease-out);
+}
+a.poster .poster__status {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  a.poster:hover {
+    transform: translateY(-6px) rotate(-0.6deg);
+    box-shadow: 0 14px 28px rgb(16 20 10 / 0.22);
+  }
+}
+/* not ready yet: the picture fades into its card */
+.poster--soon .poster__art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--mount);
+  opacity: 0.55;
+}
+.poster--soon .poster__status {
+  color: #6b6454;
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 28px var(--gutter) 36px;
+  font-size: 18px;
+  line-height: 1.3;
+}
+.foot p {
+  margin: 0;
+}
+.foot a {
+  color: inherit;
+  text-decoration: none;
+  text-underline-offset: 4px;
+}
+.foot a:hover,
+.foot .foot__mail {
+  text-decoration: underline;
+}
+
+@media (max-width: 600px) {
+  :root {
+    --gutter: 20px;
+  }
+  .masthead {
+    align-items: center;
+    padding: 24px var(--gutter) 12px;
+  }
+  .logo {
+    width: 196px;
+  }
+  .arrows {
+    display: none;
+  }
+  .wall {
+    overflow: visible;
+  }
+  .posters {
+    flex-direction: column;
+    gap: 24px;
+    width: auto;
+  }
+  .posters li {
+    width: 100%;
+  }
+  .foot {
+    flex-direction: column;
+    padding-block: 40px 48px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html,
+  body {
+    transition: none;
+  }
+}

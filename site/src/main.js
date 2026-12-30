@@ -2,8 +2,9 @@ import { inject } from '@vercel/analytics';
 import { injectSpeedInsights } from '@vercel/speed-insights';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { createIcons, VolumeX, Volume2, Music, ArrowDown, ArrowUp, ArrowUpRight, ChevronRight } from 'lucide';
+import { createIcons, VolumeX, Volume2, Music, ArrowDown, ArrowUp, ArrowUpRight } from 'lucide';
 import { state, save, reducedMotion } from './state.js';
+import { salmonPaths } from './stories.js';
 import { strings, applyStrings } from './i18n.js';
 import { buildTitle, fontsReady, animateTitle, showTitle } from './title.js';
 import { createPortal } from './portal.js';
@@ -29,7 +30,7 @@ const MusicOff = [
     ['path', { d: 'm2 2 20 20' }],
   ],
 ];
-const icons = { VolumeX, Volume2, Music, MusicOff, ArrowDown, ArrowUp, ArrowUpRight, ChevronRight };
+const icons = { VolumeX, Volume2, Music, MusicOff, ArrowDown, ArrowUp, ArrowUpRight };
 const root = document.documentElement;
 const musicBtns = document.querySelectorAll('[data-control="music"]'); // top bar, and the corner on narrow screens
 const splash = document.getElementById('splash');
@@ -82,7 +83,7 @@ function trackScenes(on) {
         return ScrollTrigger.create({ trigger: el, start: 'top bottom', end: 'top top', onUpdate: set, onRefresh: set });
       })
     : [];
-  // the breadcrumb and scroll cue belong to the scenes: show them once scene 01 is half in
+  // the story's name and scroll cue belong to the scenes: show them once scene 01 is half in
   if (on)
     sceneProgress.push(
       ScrollTrigger.create({
@@ -144,6 +145,7 @@ for (const b of document.querySelectorAll('[data-lang]')) {
     if (b.dataset.lang === state.lang) return;
     state.lang = b.dataset.lang;
     save();
+    history.replaceState(history.state, '', salmonPaths[state.lang] + location.search + location.hash);
     renderLang();
     setupTitle({ animate: false });
   });
@@ -371,6 +373,7 @@ async function setupTitle({ animate }) {
 }
 
 createIcons({ icons, nameAttr: 'data-lucide' });
+save(); // the landing page follows the language of the address they came in by
 renderLang();
 renderMotion();
 renderSound();
