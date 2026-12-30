@@ -43,7 +43,7 @@ body {
 }
 
 .masthead__intro {
-  max-width: 24em;
+  max-width: min(24em, 38vw - var(--gutter) - 24px); /* stops short of the summary beside it */
   margin: 0;
   font-size: 18px;
   line-height: 1.3;
@@ -285,6 +285,11 @@ html:not(.cloth) .arrow {
 .foot p {
   margin: 0;
 }
+/* the emoji is drawn wider than the space it takes up, and covers the gap after it */
+.foot [role='img'] {
+  margin-right: 0.25em;
+}
+
 .foot a {
   color: inherit;
   text-decoration: none;
@@ -295,14 +300,17 @@ html:not(.cloth) .arrow {
   text-decoration: underline;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1000px) {
+  .masthead__intro {
+    max-width: 24em;
+  }
   .summary {
     position: static;
     order: 1;
     width: auto;
     max-width: 38em;
-    min-height: 4.05em;
     margin: 0 var(--gutter) 12px;
+    min-height: 4.05em;
     font-size: 16px;
   }
   .foot {
@@ -313,6 +321,13 @@ html:not(.cloth) .arrow {
   :root {
     --gutter: 20px;
   }
+  /* room for the longest one, so the towels don't shift as you move along */
+  .summary {
+    min-height: 5.4em;
+  }
+  :lang(ga) .summary {
+    min-height: 6.75em;
+  }
   .masthead {
     align-items: center;
     padding: 24px var(--gutter) 12px;
@@ -322,7 +337,7 @@ html:not(.cloth) .arrow {
     font-size: 16px;
   }
   .logo {
-    width: 196px;
+    width: min(196px, 100vw - 178px); /* leaves room for the switcher on the smallest phones */
   }
   .arrow {
     width: 44px;

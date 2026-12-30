@@ -9,8 +9,8 @@ export const stories = [
     paths: { en: '/salmon-of-knowledge', ga: '/an-bradan-feasa' }, // the address sets the language
     title: { en: 'The Salmon of Knowledge', ga: 'An Bradán Feasa' },
     about: {
-      en: 'A salmon has eaten the nuts of wisdom. An old poet waits seven years to catch him, and a boy gets the first taste.',
-      ga: 'D’ith bradán cnónna an fheasa. Fanann seanfhile seacht mbliana le breith air, ach is buachaill a fhaigheann an chéad bhlas.',
+      en: 'Whoever tastes this salmon first will know everything there is to know. An old poet has spent seven years trying to catch it when a boy comes to live with him.',
+      ga: 'An té is túisce a bhlaisfidh an bradán seo, beidh fios gach feasa aige. Tá seanfhile seacht mbliana ag iarraidh breith air nuair a thagann buachaill chun cónaithe leis.',
     },
     inks: ['#b9d94a', '#ef6b2a', '#122814'],
     page: '#0c120b',
@@ -20,8 +20,8 @@ export const stories = [
     id: 'lir',
     title: { en: 'The Children of Lir', ga: 'Oidhe Chlainne Lir' },
     about: {
-      en: 'Four children are turned into swans by their stepmother. They have nine hundred years to spend on the water.',
-      ga: 'Cuireann a leasmháthair ceathrar páistí i riocht ealaí. Tá naoi gcéad bliain le caitheamh acu ar an uisce.',
+      en: 'A jealous stepmother turns four children into swans. The spell will last nine hundred years, and all they have is each other.',
+      ga: 'Cuireann leasmháthair éadmhar ceathrar páistí i riocht ealaí. Mairfidh an draíocht naoi gcéad bliain, agus níl acu ach a chéile.',
     },
     inks: ['#3062b5', '#0c1c42', '#e86d38'],
     page: '#0b1a3e',
@@ -31,8 +31,8 @@ export const stories = [
     id: 'tir',
     title: { en: 'The Land of Youth', ga: 'Oisín i dTír na nÓg' },
     about: {
-      en: 'Oisín rides away with Niamh to a land where nobody grows old. Then he gets homesick.',
-      ga: 'Imíonn Oisín le Niamh go tír nach dtéann aon duine in aois inti. Ansin buaileann cumha é.',
+      en: 'Oisín follows Niamh over the sea to a land where nobody grows old. He has everything he could want, until he starts to miss home.',
+      ga: 'Leanann Oisín Niamh thar farraige go tír nach dtéann aon duine in aois inti. Tá gach rud aige a d’iarrfadh a chroí, go dtí go mbuaileann cumha i ndiaidh an bhaile é.',
     },
     inks: ['#ef705a', '#fcd07a', '#3d0e27'],
     page: '#3a0d28',
@@ -42,8 +42,8 @@ export const stories = [
     id: 'deirdre',
     title: { en: 'Deirdre of the Sorrows', ga: 'Deirdre an Bhróin' },
     about: {
-      en: 'Before Deirdre is born, a druid says men will die over her. A king wants her anyway, and she wants someone else.',
-      ga: 'Sula saolaítear Deirdre, deir draoi go bhfaighidh fir bás mar gheall uirthi. Tá rí ag iarraidh í a phósadh mar sin féin, ach is fear eile atá uaithi.',
+      en: 'A druid warns that Deirdre’s beauty will bring war to Ulster. The king hides her away, meaning to marry her himself, but Deirdre has other ideas.',
+      ga: 'Tugann draoi rabhadh go dtarraingeoidh áilleacht Dheirdre cogadh ar Chúige Uladh. Cuireann an rí i bhfolach í, agus é ar intinn aige í a phósadh é féin, ach tá a mhalairt de phlean ag Deirdre.',
     },
     inks: ['#becbce', '#d02725', '#131113'],
     page: '#101012',
@@ -53,8 +53,8 @@ export const stories = [
     id: 'setanta',
     title: { en: 'The boy who became Cú Chulainn', ga: 'Mar a fuair Cú Chulainn a ainm' },
     about: {
-      en: 'A boy turns up late to a feast and has to fight the guard dog. He ends up taking its job, and its name.',
-      ga: 'Tagann buachaill déanach chuig féasta agus bíonn air troid leis an gcú faire. Sa deireadh, tógann sé áit an chú, agus a ainm chomh maith.',
+      en: 'Setanta is late for a feast at the house of Culann the smith. Nobody told Culann he was coming, and the guard dog has been let loose.',
+      ga: 'Tá Setanta déanach d’fhéasta i dteach an ghabha, Culann. Níor inis aon duine do Chulann go raibh sé ag teacht, agus tá an cú faire scaoilte amach.',
     },
     inks: ['#5a36b4', '#e8c98a', '#e86a39'],
     patchAt: [0.33, 0.19],
@@ -65,8 +65,8 @@ export const stories = [
     id: 'tain',
     title: { en: 'The Cattle Raid of Cooley', ga: 'Táin Bó Cúailnge' },
     about: {
-      en: 'Queen Medb wants a bull to match her husband’s. She marches an army into Ulster to get it, and one young man stands in the way.',
-      ga: 'Tá tarbh ón mBanríon Méabh atá chomh maith le tarbh a fir chéile. Téann sí go hUlaidh le harm chun é a fháil, agus níl ach fear óg amháin sa bhealach uirthi.',
+      en: 'Queen Medb and her husband are equal in everything, except that he has the better bull. There is one in Ulster to match it, and she means to have it.',
+      ga: 'Tá an Bhanríon Méabh agus a fear céile ar comhchéim i ngach rud, ach amháin go bhfuil tarbh níos fearr aigesean. Tá tarbh i gCúige Uladh atá inchurtha leis, agus tá sí meáite ar é a fháil.',
     },
     inks: ['#e23a1c', '#f4be6a', '#1d0605'],
     patchAt: [0.68, 0.62],
@@ -77,8 +77,8 @@ export const stories = [
     id: 'balor',
     title: { en: 'The Eye of Balor', ga: 'Balor na Súile Nimhe' },
     about: {
-      en: 'One look from Balor’s eye can kill an army. He has been told his own grandson will be the end of him.',
-      ga: 'Maraíonn súil Bhalair arm iomlán le haon amharc amháin. Tá sé sa tairngreacht gurb é a gharmhac féin a chuirfidh deireadh leis.',
+      en: 'Balor’s eye kills anyone it looks at. All he fears is a prophecy, and he has locked his only daughter in a tower to stop it coming true.',
+      ga: 'Maraíonn súil Bhalair gach duine a bhféachann sí air. Níl eagla air ach roimh thairngreacht amháin, agus tá a aon iníon faoi ghlas i dtúr aige lena cosc.',
     },
     inks: ['#0d5c57', '#eba23d', '#df4b25'],
     patchAt: [0.68, 0.66],
