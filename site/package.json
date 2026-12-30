@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "images": "node scripts/images.mjs",
+    "towels": "node scripts/towels.mjs",
     "check:budget": "node scripts/budget.mjs"
   },
   "dependencies": {

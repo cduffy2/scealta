@@ -1,0 +1,48 @@
+/* The language switcher's states, on every page. */
+.segmented__item {
+  position: relative;
+}
+/* a taller area to tap than it looks */
+.segmented__item::after {
+  content: '';
+  position: absolute;
+  inset: -6px 0;
+}
+.ready .segmented__item {
+  transition: background-color 0.2s, color 0.2s;
+}
+.segmented__item[aria-pressed='true'] {
+  cursor: default;
+}
+@media (hover: hover) {
+  .segmented__item[aria-pressed='false']:hover {
+    background: color-mix(in srgb, currentColor 16%, transparent);
+  }
+}
+.segmented__item[aria-pressed='false']:active {
+  background: color-mix(in srgb, currentColor 28%, transparent);
+}
+/* drawn inside the button, so it never crosses its neighbour */
+.segmented__item:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+.segmented__item[aria-pressed='true']:focus-visible {
+  outline-offset: -5px;
+}
+/* Windows high contrast drops background colours, so the chosen language needs system ones */
+@media (forced-colors: active) {
+  .segmented {
+    border: 1px solid ButtonText;
+  }
+  .segmented .segmented__item[aria-pressed='true'] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ready .segmented__item {
+    transition: none;
+  }
+}

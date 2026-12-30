@@ -2,8 +2,10 @@ import { inject } from '@vercel/analytics';
 import { injectSpeedInsights } from '@vercel/speed-insights';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { createIcons, VolumeX, Volume2, Music, ArrowDown, ArrowUp, ArrowUpRight, ChevronRight } from 'lucide';
+import { createIcons, VolumeX, Volume2, Music, ArrowDown, ArrowUp, ArrowUpRight } from 'lucide';
 import { state, save, reducedMotion } from './state.js';
+import { salmonPaths } from './stories.js';
+import { gpu } from './gpu.js';
 import { strings, applyStrings } from './i18n.js';
 import { buildTitle, fontsReady, animateTitle, showTitle } from './title.js';
 import { createPortal } from './portal.js';
@@ -29,7 +31,7 @@ const MusicOff = [
     ['path', { d: 'm2 2 20 20' }],
   ],
 ];
-const icons = { VolumeX, Volume2, Music, MusicOff, ArrowDown, ArrowUp, ArrowUpRight, ChevronRight };
+const icons = { VolumeX, Volume2, Music, MusicOff, ArrowDown, ArrowUp, ArrowUpRight };
 const root = document.documentElement;
 const musicBtns = document.querySelectorAll('[data-control="music"]'); // top bar, and the corner on narrow screens
 const splash = document.getElementById('splash');
@@ -82,7 +84,7 @@ function trackScenes(on) {
         return ScrollTrigger.create({ trigger: el, start: 'top bottom', end: 'top top', onUpdate: set, onRefresh: set });
       })
     : [];
-  // the breadcrumb and scroll cue belong to the scenes: show them once scene 01 is half in
+  // the story's name and scroll cue belong to the scenes: show them once scene 01 is half in
   if (on)
     sceneProgress.push(
       ScrollTrigger.create({
@@ -93,36 +95,6 @@ function trackScenes(on) {
       }),
     );
 }
-
-// A browser with no usable GPU draws in software, far too slowly for the 3D: it gets the
-// flat version. ?3d=force skips that check, to test the 3D path on such a machine. Too slow
-// to answer counts as no GPU. A browser the worker can't test in is asked here instead,
-// which is quick wherever there is no software fallback to start up.
-const gpu = new Promise((resolve) => {
-  const direct = () => {
-    try {
-      resolve(!!document.createElement('canvas').getContext('webgl2'));
-    } catch {
-      resolve(false);
-    }
-  };
-  let worker;
-  try {
-    worker = new Worker(new URL('./gpu.worker.js', import.meta.url), { type: 'module' });
-  } catch {
-    return direct();
-  }
-  const timer = setTimeout(() => done(false), 2000);
-  const done = (answer) => {
-    clearTimeout(timer);
-    worker.terminate();
-    if (answer === null) direct();
-    else resolve(answer);
-  };
-  worker.onmessage = (e) => done(e.data);
-  worker.onerror = () => done(null);
-  worker.postMessage(new URLSearchParams(location.search).get('3d') === 'force');
-});
 
 function setIcon(button, name) {
   const old = button.querySelector('svg, i');
@@ -144,6 +116,7 @@ for (const b of document.querySelectorAll('[data-lang]')) {
     if (b.dataset.lang === state.lang) return;
     state.lang = b.dataset.lang;
     save();
+    history.replaceState(history.state, '', salmonPaths[state.lang] + location.search + location.hash);
     renderLang();
     setupTitle({ animate: false });
   });
@@ -371,6 +344,7 @@ async function setupTitle({ animate }) {
 }
 
 createIcons({ icons, nameAttr: 'data-lucide' });
+save(); // the landing page follows the language of the address they came in by
 renderLang();
 renderMotion();
 renderSound();

@@ -47,6 +47,14 @@
   line-height: 1.4;
 }
 
+.credits .credits__home {
+  align-self: flex-start;
+  width: auto;
+  margin-top: 14px;
+  padding: 0 24px;
+  text-decoration: none;
+}
+
 .credits__grid {
   display: grid;
   flex: 1;
