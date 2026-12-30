@@ -1,6 +1,7 @@
 /* The landing page (Figma: Scealta - Style guide, Way back and footer). */
 @import './tokens.css';
 @import './base.css';
+@import './switcher.css';
 
 :root {
   --paper: #f6f3ea;
