@@ -26,6 +26,9 @@ npm run build      # production build in site/dist
 The stories hang as tea towels on a washing line (`site/src/cloth.js`, WebGL 2). Without a
 graphics chip they show as plain pictures.
 
+To adjust the cloth, open the landing page with `/?tune`. What you set there stays in your own
+browser: to change it for everyone, copy the settings into `settings` in `site/src/cloth.js`.
+
 To change a story's title, edit `site/src/stories.js`. The lettering on its towel is part of the
 picture, one per language, so also change it in the Figma section "Tea towels · English and
 Irish", export both frames at 3x to `assets/towels`, and run `cd site && npm run towels`.

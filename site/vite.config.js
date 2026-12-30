@@ -2,7 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
-import { stories, salmonPaths, towelSrc } from './src/stories.js';
+import { stories, salmonPaths, towelSrc, SOON } from './src/stories.js';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 
@@ -16,7 +16,7 @@ function towel({ id, title, about, paths }, i) {
   const src = { en: towelSrc(id, 'en'), ga: towelSrc(id, 'ga') };
   const inner = `
           <img class="towel__art" ${attr('src', src)} ${attr('alt', title)} width="720" height="1124" draggable="false" ${i > 3 ? 'loading="lazy"' : ''} />
-          ${paths ? both('span', 'towel__status', { en: 'Read the story', ga: 'Léigh an scéal' }) : both('span', 'towel__status', { en: 'Coming soon', ga: 'Ag teacht go luath' })}`;
+          ${paths ? both('span', 'towel__status', { en: 'Read the story', ga: 'Léigh an scéal' }) : both('span', 'towel__status', SOON)}`;
   return `<li data-story="${id}">
         ${paths ? `<a class="towel" ${attr('href', paths)} draggable="false">${inner}</a>` : `<div class="towel towel--soon">${inner}</div>`}
           ${both('p', 'towel__about', about)}

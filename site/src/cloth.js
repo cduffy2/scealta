@@ -1,23 +1,31 @@
 // The washing line: every story is a tea towel folded over it. Each towel is a sheet of points
 // joined by springs. The points nearest the cursor move first and the rest follow, so it hangs
 // like cloth when it's left alone and moves like liquid when it's touched.
-import { stories, towelSrc } from './stories.js';
+import { stories, towelSrc, SOON } from './stories.js';
 import { state, reducedMotion } from './state.js';
 
-const PULL = 1; // how strongly the cursor draws the cloth
-const REACH = 150; // how far away it's felt, in px
-const SOFT = 4.5; // blur on the towels that aren't in focus
-const GROW = 0.14; // how much the one in focus grows
-const BREEZE = 0.4;
-const STIFF = 63;
-const DAMP = 8.8;
+// Try these out at /?tune, then paste the copied settings here.
+export const settings = {
+  pull: 1, // how strongly the cursor draws the cloth
+  reach: 150, // how far away it's felt, in px
+  thickness: 0.5, // from water (0) to honey (1)
+  soft: 4.5, // blur on the towels that aren't in focus
+  grow: 0.14, // how much the one in focus grows
+  breeze: 0.4,
+  folds: 1, // how deep the cloth folds as it hangs
+  ripples: 1, // the swell and ripples under the cursor
+  sag: 1, // how much the line gives
+  faded: 0.45, // how washed out the stories still to come are
+  linen: 1, // how rough the weave looks
+  colour: true, // the page takes the colours of the story in focus
+};
 const RATIO = 515 / 330; // a towel's height to its width
 const REST = { page: '#f6f3ea', ink: '#10140a' };
 
 // How far the cloth stands out at a point: folds that deepen towards the hem, and a soft swell
 // under the cursor with ripples that trail its movement.
 const FOLD = `
-uniform vec2 size, touch, wake; uniform float time, breeze, seed, focus, grip;
+uniform vec2 size, touch, wake; uniform float time, breeze, seed, focus, grip, folds;
 float fold(vec2 p){
   float v = clamp(p.y, 0., 1.);
   float drape = sin(p.x*8.5 + v*1.6 + seed) * (.12 + .3*v);
@@ -26,7 +34,7 @@ float fold(vec2 p){
   float r2 = dot(d, d), speed = length(wake);
   float swell = exp(-r2*5.) * 1.5;
   float ripple = sin(dot(d, wake/max(speed, .001))*15. + time*7.) * exp(-r2*4.) * speed * .55;
-  return (drape + blow) * (1. - .5*focus) + (swell + ripple) * grip; // drawn flatter in focus, so it reads
+  return (drape*folds + blow) * (1. - .5*focus) + (swell + ripple) * grip; // drawn flatter in focus, so it reads
 }`;
 const VS = `#version 300 es
 precision highp float;
@@ -40,7 +48,7 @@ void main(){
 const FS = `#version 300 es
 precision highp float;
 in vec2 vUv; in vec2 vPos; out vec4 o;
-uniform sampler2D tex, next; uniform vec2 mouse; uniform float others, soft, turn, faded; uniform vec3 inks[3];
+uniform sampler2D tex, next, label, nextLabel; uniform vec2 mouse; uniform float others, soft, turn, faded, linen; uniform bool soon; uniform vec2 patchAt; uniform vec3 inks[3], patchInk, patchText;
 ${FOLD}
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
@@ -79,6 +87,20 @@ void main(){
     c = mix(c, inks[i], 1. - smoothstep(rad - w*.7, rad + w*.7, far));
   }
   c = mix(c, vec3(.937, .906, .835), faded * (1. - focus)); // stories still to come are washed out until you're near
+  if (soon) {
+    // "Coming soon" on a patch of cloth, sewn on a little crooked
+    vec2 l = mat2(.9984, .0567, -.0567, .9984) * ((vUv - patchAt) * size), half_ = vec2(.27, .06) * size.x;
+    vec2 e2 = abs(l) - half_;
+    float pe = length(max(e2, 0.)) + min(max(e2.x, e2.y), 0.);
+    c *= 1. - .3 * smoothstep(size.x*.03, 0., pe) * step(0., pe);
+    vec2 at = l / half_ * .5 + .5;
+    float lod = max(0., log2(b * 900. / (half_.x*2.) + .001)), run = abs(e2.x) < abs(e2.y) ? l.y : l.x;
+    vec2 px = fwidth(at) * vec2(900., 200.);
+    lod = max(lod, log2(max(max(px.x, px.y), 1.)) - .5);
+    float word = mix(textureLod(label, at, lod).r, textureLod(nextLabel, at, lod).r, turn);
+    float sewn = smoothstep(1.1, .4, abs(pe + size.x*.011)) * step(.4, fract(run/5.)) * .75 * (1. - smoothstep(0., 2., b));
+    c = mix(c, mix(patchInk, patchText, max(word, sewn)), 1. - smoothstep(-w, w, pe));
+  }
   float e = .012, slope = (fold(vUv + vec2(e, 0.)) - fold(vUv - vec2(e, 0.))) / (2.*e);
   float down = (fold(vUv + vec2(0., e)) - fold(vUv - vec2(0., e))) / (2.*e) * size.x/size.y;
   float lit = clamp(1. + slope*.05 + down*.03 + fold(vUv)*.05, .62, 1.16); // light falls from the top left
@@ -87,7 +109,7 @@ void main(){
   lit *= 1. - .22*exp(-pow((y - size.x*.03)/(size.x*.012), 2.)) + .08*exp(-pow((y - size.x*.012)/(size.x*.01), 2.));
   // Linen: uneven threads both ways, and a line of stitching just inside the hem
   vec2 th = vUv * size / 1.05;
-  float weave = (noise(vec2(th.x, th.y*.07)) + noise(vec2(th.x*.07, th.y)) - 1.) * .095 * (1. - smoothstep(0., 3., b));
+  float weave = (noise(vec2(th.x, th.y*.07)) + noise(vec2(th.x*.07, th.y)) - 1.) * .095 * linen * (1. - smoothstep(0., 3., b));
   float along = abs(q.x) < abs(q.y) ? vUv.x*size.x : vUv.y*size.y;
   float stitch = smoothstep(1.1, .4, abs(edge + size.x*.013)) * step(.35, fract(along/6.)) * .3 * (1. - smoothstep(0., 2., b));
   o = vec4(clamp(c * lit * (1. + weave) * (1. - stitch), 0., 1.), 1.) * a;
@@ -139,13 +161,14 @@ export async function hangTowels(wall, { onStory, onEnds, onLost }) {
   root.classList.add('cloth');
 
   gl.useProgram(prog);
-  const names = 'view size mouse focus others soft time touch wake breeze seed grip tex next turn faded inks';
+  const names = 'view size mouse focus others soft time touch wake breeze seed grip tex next label nextLabel turn faded inks folds linen soon patchAt patchInk patchText';
   const U = Object.fromEntries(names.split(' ').map((n) => [n, gl.getUniformLocation(prog, n)]));
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   gl.uniform1i(U.tex, 0);
   gl.uniform1i(U.next, 1);
-  gl.uniform1f(U.soft, SOFT);
+  gl.uniform1i(U.label, 2);
+  gl.uniform1i(U.nextLabel, 3);
 
   // ---- the sheets ----
   const uv = new Float32Array(N * 2);
@@ -168,7 +191,7 @@ export async function hangTowels(wall, { onStory, onEnds, onLost }) {
   const items = [...wall.querySelectorAll('[data-story]')];
   const towels = stories.map((s, i) => {
     const p = {
-      ...s, i, el: items[i], colours: s.inks.flatMap(rgb).map((v) => v / 255),
+      ...s, i, el: items[i], colours: s.inks.flatMap(rgb).map((v) => v / 255), patch: [s.ink, s.page].map((c) => rgb(c).map((v) => v / 255)),
       off: new Float32Array(N * 2), vel: new Float32Array(N * 2), pos: new Float32Array(N * 2),
       near: 0, inside: 0, push: 0, tex: {}, shows: null, turnsTo: null, turn: 0,
     };
@@ -188,18 +211,40 @@ export async function hangTowels(wall, { onStory, onEnds, onLost }) {
   });
 
   // ---- pictures, one per language ----
+  function texture(source) {
+    const tex = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    return tex;
+  }
+  // the words on the patch: white on black, coloured in the shader
+  function words(text) {
+    const c = Object.assign(document.createElement('canvas'), { width: 900, height: 200 });
+    const t = c.getContext('2d');
+    t.fillRect(0, 0, 900, 200);
+    t.font = '500 100px Gaillimh';
+    const { width } = t.measureText(text);
+    t.font = `500 ${Math.min(112, 77000 / width)}px Gaillimh`;
+    const m = t.measureText('Cg');
+    const caps = t.measureText('C').actualBoundingBoxAscent;
+    t.fillStyle = '#fff';
+    t.textAlign = 'center';
+    t.fillText(text, 450, 100 + (caps - m.actualBoundingBoxDescent * 0.3) / 2);
+    return texture(c);
+  }
+  await document.fonts.load('500 100px Gaillimh').catch(() => {});
+  const labels = { en: words(SOON.en), ga: words(SOON.ga) };
   function picture(p, lang) {
     p.tex[lang] ??= new Promise((done, fail) => {
       const im = new Image();
       im.onload = () => {
-        const tex = gl.createTexture();
-        gl.activeTexture(gl.TEXTURE0);
-        gl.bindTexture(gl.TEXTURE_2D, tex);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
-        gl.generateMipmap(gl.TEXTURE_2D);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        const tex = texture(im);
+        tex.lang = lang;
         done(tex);
       };
       im.onerror = () => {
@@ -258,11 +303,10 @@ export async function hangTowels(wall, { onStory, onEnds, onLost }) {
     }
     box = wall.getBoundingClientRect();
     PAD = parseFloat(getComputedStyle(root).getPropertyValue('--gutter'));
-    const label = 44;
-    const room = (box.height - label - 20) / (1 + GROW * 0.6);
+    const room = (box.height - 28) / (1 + settings.grow * 0.6);
     ({ w: W, gap: GAP, n: shown } = fit(Math.min(room, vh * 0.58, vw * 1.15) / RATIO));
     H = W * RATIO;
-    LINE = box.top + 14 + Math.max(0, box.height - label - 20 - H * (1 + GROW * 0.6)) * 0.4;
+    LINE = box.top + 14 + Math.max(0, box.height - 28 - H * (1 + settings.grow * 0.6)) * 0.4;
     maxScroll = Math.max(0, PAD * 2 + towels.length * W + (towels.length - 1) * GAP - vw);
     scrollTo = Math.min(scrollTo, maxScroll);
     scroll = Math.min(scroll, maxScroll);
@@ -386,7 +430,7 @@ export async function hangTowels(wall, { onStory, onEnds, onLost }) {
       p.qx = clamp(mx, p.cx - W / 2, p.cx + W / 2);
       p.qy = clamp(my, p.top, p.top + H);
       p.d = Math.hypot(mx - p.qx, my - p.qy);
-      p.want = mouse.on ? Math.exp(-((p.d / REACH) ** 2)) : 0;
+      p.want = mouse.on ? Math.exp(-((p.d / settings.reach) ** 2)) : 0;
       best = Math.max(best, p.want);
     }
     strongest = 0;
@@ -402,7 +446,7 @@ export async function hangTowels(wall, { onStory, onEnds, onLost }) {
     }
     for (const p of towels) {
       let push = 0;
-      for (const q of towels) push += Math.sign(p.i - q.i) * q.near * W * GROW * 0.62;
+      for (const q of towels) push += Math.sign(p.i - q.i) * q.near * W * settings.grow * 0.62;
       p.push += (push - p.push) * ease(5);
     }
 
@@ -411,17 +455,19 @@ export async function hangTowels(wall, { onStory, onEnds, onLost }) {
       const x = (i / (LN - 1)) * vw;
       let t = 0;
       if (!calm) {
-        for (const p of towels) t += (p.near * 0.022 + 0.016) * H * Math.exp(-(((x - p.cx) / (W * 0.75)) ** 2));
+        for (const p of towels) t += (p.near * 0.022 + 0.016) * settings.sag * H * Math.exp(-(((x - p.cx) / (W * 0.75)) ** 2));
         if (mouse.on) {
           const dy = my - LINE;
-          t += dy * 0.4 * PULL * Math.exp(-((dy / 60) ** 2) - ((x - mx) / 90) ** 2);
+          t += dy * 0.4 * settings.pull * Math.min(1, settings.sag) * Math.exp(-((dy / 60) ** 2) - ((x - mx) / 90) ** 2);
         }
       }
       line.v[i] += (130 * (t - line.y[i]) - 11 * line.v[i]) * dt;
     }
     for (let i = 0; i < LN; i++) line.y[i] += line.v[i] * dt;
 
-    const wind = calm ? 0 : BREEZE;
+    const wind = calm ? 0 : settings.breeze;
+    const stiff = 90 - settings.thickness * 54;
+    const damp = 3.8 + settings.thickness * 10;
     const s2 = 2 * (H * 0.27) ** 2;
     for (const p of towels) {
       p.seen = p.cx > -W * 1.5 && p.cx < vw + W * 1.5;
@@ -430,14 +476,14 @@ export async function hangTowels(wall, { onStory, onEnds, onLost }) {
         p.vel.fill(0);
         continue;
       }
-      const s = 1 + GROW * p.near;
-      const felt = Math.exp(-((p.d / REACH) ** 2)) * (mouse.on ? 1 : 0);
+      const s = 1 + settings.grow * p.near;
+      const felt = Math.exp(-((p.d / settings.reach) ** 2)) * (mouse.on ? 1 : 0);
       // Outside the towel: its nearest edge is drawn out towards the cursor.
-      const ex = (mx - p.qx) * 1.05 * PULL * felt;
-      const ey = (my - p.qy) * 1.05 * PULL * felt;
+      const ex = (mx - p.qx) * 1.05 * settings.pull * felt;
+      const ey = (my - p.qy) * 1.05 * settings.pull * felt;
       // Inside: the whole sheet leans after the cursor and swells beneath it.
-      const lx = (mx - p.cx) * 0.07 * PULL * p.inside;
-      const ly = (my - p.top - H / 2) * 0.05 * PULL * p.inside;
+      const lx = (mx - p.cx) * 0.07 * settings.pull * p.inside;
+      const ly = (my - p.top - H / 2) * 0.05 * settings.pull * p.inside;
       const { off, vel, pos } = p;
       const gust = wind * W * (0.03 + 0.05 * Math.sin(time * 0.7 - p.i * 0.8) + 0.02 * Math.sin(time * 1.9 - p.i * 1.4));
       const fastX = clamp(mouse.vx, -1500, 1500);
@@ -456,7 +502,7 @@ export async function hangTowels(wall, { onStory, onEnds, onLost }) {
           const r2 = ((hx - p.qx) ** 2 + (hy - p.qy) ** 2) / s2;
           const near = 0.45 * Math.exp(-r2) + 0.55 * Math.exp(-r2 * 7); // a broad swell with a narrow tip
           const m2 = ((hx - mx) ** 2 + (hy - my) ** 2) / s2;
-          const under = Math.exp(-m2) * p.inside * PULL;
+          const under = Math.exp(-m2) * p.inside * settings.pull;
           const hang = Math.min(1, low * 2); // the line holds the top fast
           tx += (ex * near + lx + ((hx - mx) * 0.17 + fastX * 0.022) * under) * hang;
           ty += (ey * near + ly + ((hy - my) * 0.13 + fastY * 0.022) * under) * hang;
@@ -475,9 +521,9 @@ export async function hangTowels(wall, { onStory, onEnds, onLost }) {
         const r = x < NX - 1 ? k + 2 : k;
         const t = n >= NX ? k - NX * 2 : k;
         const b = n < N - NX ? k + NX * 2 : k;
-        const ks = STIFF * (0.45 + 1.25 * lead);
-        vel[k] += (ks * (tx - off[k]) + 900 * ((off[l] + off[r] + off[t] + off[b]) / 4 - off[k]) - DAMP * vel[k]) * dt;
-        vel[k + 1] += (ks * (ty - off[k + 1]) + 900 * ((off[l + 1] + off[r + 1] + off[t + 1] + off[b + 1]) / 4 - off[k + 1]) - DAMP * vel[k + 1]) * dt;
+        const ks = stiff * (0.45 + 1.25 * lead);
+        vel[k] += (ks * (tx - off[k]) + 900 * ((off[l] + off[r] + off[t] + off[b]) / 4 - off[k]) - damp * vel[k]) * dt;
+        vel[k + 1] += (ks * (ty - off[k + 1]) + 900 * ((off[l + 1] + off[r + 1] + off[t + 1] + off[b + 1]) / 4 - off[k + 1]) - damp * vel[k + 1]) * dt;
       }
       for (let k = 0; k < N * 2; k += 2) {
         off[k] += vel[k] * dt;
@@ -501,7 +547,7 @@ export async function hangTowels(wall, { onStory, onEnds, onLost }) {
       onStory(page.on);
     }
     for (const k of ['page', 'ink']) {
-      const to = rgb((page.on || REST)[k]);
+      const to = rgb(((settings.colour && page.on) || REST)[k]);
       for (let i = 0; i < 3; i++) page[k][i] += (to[i] - page[k][i]) * e;
     }
   }
@@ -538,20 +584,31 @@ export async function hangTowels(wall, { onStory, onEnds, onLost }) {
     gl.uniform2f(U.wake, mouse.wx, mouse.wy);
     gl.uniform1f(U.others, clamp(strongest * 1.15, 0, 1));
     gl.uniform1f(U.time, calm ? 0 : time);
-    gl.uniform1f(U.breeze, calm ? 0 : BREEZE);
+    gl.uniform1f(U.breeze, calm ? 0 : settings.breeze);
+    gl.uniform1f(U.soft, settings.soft);
+    gl.uniform1f(U.folds, settings.folds);
+    gl.uniform1f(U.linen, settings.linen);
     for (const p of [...towels].sort((a, b) => a.near - b.near)) {
       const { el, near } = p;
       // the real link and label ride along with the cloth
       el.style.transform = `translate3d(${p.cx - W / 2}px, ${p.top - box.top}px, 0)`;
-      el.style.setProperty('--drop', `${H * GROW * near}px`);
+      el.style.setProperty('--grown', 1 + settings.grow * near);
       if (!ready || !p.seen || !p.shows) continue;
       gl.uniform1f(U.focus, near);
       gl.uniform1f(U.seed, p.i * 2.4);
-      gl.uniform1f(U.faded, p.paths ? 0 : 0.45);
+      gl.uniform1f(U.faded, p.paths ? 0 : settings.faded);
+      gl.uniform1i(U.soon, p.paths ? 0 : 1);
+      gl.uniform2f(U.patchAt, ...(p.patchAt ?? [0.68, 0.822]));
+      gl.uniform3fv(U.patchInk, p.patch[0]);
+      gl.uniform3fv(U.patchText, p.patch[1]);
       gl.uniform3fv(U.inks, p.colours);
       gl.uniform2f(U.touch, (p.qx - p.cx) / W + 0.5, (p.qy - p.top) / H);
-      gl.uniform1f(U.grip, calm ? 0 : near);
+      gl.uniform1f(U.grip, calm ? 0 : near * settings.ripples);
       gl.uniform1f(U.turn, p.turnsTo ? clamp(p.turn, 0, 1) : 0);
+      gl.activeTexture(gl.TEXTURE2);
+      gl.bindTexture(gl.TEXTURE_2D, labels[p.shows.lang]);
+      gl.activeTexture(gl.TEXTURE3);
+      gl.bindTexture(gl.TEXTURE_2D, labels[(p.turnsTo || p.shows).lang]);
       gl.activeTexture(gl.TEXTURE1);
       gl.bindTexture(gl.TEXTURE_2D, p.turnsTo || p.shows);
       gl.activeTexture(gl.TEXTURE0);
@@ -607,6 +664,7 @@ export async function hangTowels(wall, { onStory, onEnds, onLost }) {
   frame = requestAnimationFrame(loop);
 
   return {
+    layout,
     show,
     preload: (lang) => towels.forEach((p) => picture(p, lang).catch(() => {})),
     // along by whole towels, so the one that was half hidden comes fully into view

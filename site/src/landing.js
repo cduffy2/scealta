@@ -95,5 +95,6 @@ gpu
     line = hung;
     root.classList.add('ready');
     plainEnds();
+    if (line && new URLSearchParams(location.search).has('tune')) import('./tune.js').then((m) => m.openPanel(line.layout));
     if (import.meta.env.DEV) window.washing = line;
   });

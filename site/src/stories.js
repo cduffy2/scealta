@@ -2,6 +2,7 @@
 // shown as coming soon. The lettering on each tea towel is part of its picture
 // (assets/towels, exported from Figma), so a new title needs new pictures too.
 //   inks: the three dots printed on the hem    page, ink: the page's colours while it's in focus
+//   patchAt: where the "Coming soon" patch is sewn (across, down), if the usual place would hide the lettering
 export const stories = [
   {
     id: 'salmon',
@@ -56,6 +57,7 @@ export const stories = [
       ga: 'Tagann buachaill déanach chuig féasta agus bíonn air troid leis an gcú faire. Faigheann sé post an chon sa deireadh, agus a hainm.',
     },
     inks: ['#5a36b4', '#e8c98a', '#e86a39'],
+    patchAt: [0.33, 0.19],
     page: '#1c0e45',
     ink: '#f1d9a4',
   },
@@ -67,6 +69,7 @@ export const stories = [
       ga: 'Tá tarbh ón mBanríon Medb atá chomh maith le tarbh a fir. Téann sí go hUlaidh le harm chun é a fháil, agus níl ach fear óg amháin sa bhealach uirthi.',
     },
     inks: ['#e23a1c', '#f4be6a', '#1d0605'],
+    patchAt: [0.68, 0.62],
     page: '#210605',
     ink: '#f7c46b',
   },
@@ -78,10 +81,13 @@ export const stories = [
       ga: 'Maraíonn súil Bhalair arm iomlán le haon amharc amháin. Tá sé ráite leis gurb é a gharmhac féin a chuirfidh deireadh leis.',
     },
     inks: ['#0d5c57', '#eba23d', '#df4b25'],
+    patchAt: [0.68, 0.66],
     page: '#071716',
     ink: '#f2a53b',
   },
 ];
+
+export const SOON = { en: 'Coming soon', ga: 'Ag teacht go luath' };
 
 export const towelSrc = (id, lang) => `/images/towels/${id}-${lang}.webp`;
 
