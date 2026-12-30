@@ -5,23 +5,17 @@
 :root {
   --paper: #f6f3ea;
   --ink: #10140a;
-  --mount: #efe7d5; /* the card each poster sits on */
   --gutter: 60px;
 }
-html.night {
-  --paper: #1c0e45;
-  --ink: #f1d9a7;
-}
-
 html,
 body {
   background: var(--paper);
   color: var(--ink);
-  transition: background-color 0.8s, color 0.8s;
 }
 body {
   display: flex;
   flex-direction: column;
+  min-height: 100svh;
   font-family: var(--font-display);
   font-weight: 500;
 }
@@ -30,6 +24,8 @@ body {
 }
 
 .masthead {
+  position: relative;
+  z-index: 2;
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: start;
@@ -63,114 +59,201 @@ body {
   color: var(--paper);
 }
 
-.arrows {
-  display: flex;
-  grid-column: 2;
-  gap: 8px;
-  justify-content: flex-end;
+/* what the story in focus is about: beside the logo, or under the line on small screens */
+.summary {
+  position: absolute;
+  top: 48px;
+  left: 38vw;
+  z-index: 2;
+  width: min(38vw, 34em);
+  margin: 0;
+  font-size: clamp(17px, 1.5vw, 24px);
+  line-height: 1.35;
+  text-wrap: pretty;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s;
 }
-.arrows[hidden] {
-  display: none;
+.summary.on {
+  opacity: 1;
+  transition-duration: 0.45s;
 }
+
+.wall {
+  position: relative;
+  flex: 1;
+  min-height: 340px;
+}
+.towels {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  visibility: hidden; /* until the script knows how to show them, or 3s if it never runs */
+  animation: towels 0s 3s forwards;
+}
+.ready .towels {
+  visibility: visible;
+  animation: none;
+}
+@keyframes towels {
+  to {
+    visibility: visible;
+  }
+}
+.towel {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+.towel__art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.towel__status {
+  display: block;
+  padding-top: 14px;
+  font-size: 16px;
+  line-height: 1.2;
+}
+a.towel .towel__status {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 .arrow {
+  position: absolute;
+  top: var(--middle, 40%);
+  z-index: 3;
   display: grid;
-  width: var(--control-h);
-  height: var(--control-h);
+  width: 60px;
+  height: 60px;
+  margin-top: -30px;
   border-radius: 50%;
-  box-shadow: inset 0 0 0 1px currentColor;
+  background: var(--ink);
+  color: var(--paper);
   place-items: center;
+  transition: opacity 0.25s, transform 0.25s, visibility 0.25s;
+}
+.arrow--back {
+  left: 2.4vw;
+}
+.arrow--next {
+  right: 2.4vw;
 }
 .arrow:disabled {
-  opacity: 0.3;
-  cursor: default;
+  opacity: 0;
+  visibility: hidden;
+}
+.arrow:focus-visible {
+  outline-color: var(--ink);
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .arrow--back:hover {
+    transform: translateX(-4px);
+  }
+  .arrow--next:hover {
+    transform: translateX(4px);
+  }
 }
 .arrow svg {
-  width: 18px;
+  width: 26px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 2;
+  stroke-width: 2.5;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-/* one row that runs off the side; the posters shrink to keep the footer in view */
-.wall {
-  --w: clamp(230px, calc((100svh - 300px) * 0.64), 330px);
-  flex: 1;
-  overflow-x: auto;
-  scroll-padding-inline: var(--gutter);
-  scroll-snap-type: x proximity;
-  scrollbar-width: none;
+/* ---- hung on the line (cloth.js): the canvas shows the towels, the list carries the links ---- */
+.cloth .wall {
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
 }
-.wall::-webkit-scrollbar {
-  display: none;
+.cloth .wall:active {
+  cursor: grabbing;
 }
-.posters {
-  display: flex;
-  gap: 48px;
-  width: max-content;
-  margin: 0;
-  padding: 12px var(--gutter);
-  list-style: none;
-}
-.posters li {
-  flex: none;
-  width: var(--w);
-  scroll-snap-align: start;
-}
-
-.poster {
-  display: block;
-  padding: 10px 10px 0;
-  background: var(--mount);
-  color: #17150f;
-  text-decoration: none;
-}
-.poster__art {
-  position: relative;
-  display: block;
-}
-.poster__art img {
+.cloth-canvas {
+  position: fixed;
+  inset: 0;
   width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
-.poster__caption {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 48px;
-  font-size: 14px;
-  line-height: 1.2;
+canvas.cloth-canvas + canvas.cloth-canvas {
+  opacity: 0;
+  transition: opacity 0.4s;
 }
-.poster__status {
-  flex: none;
+.hung canvas.cloth-canvas + canvas.cloth-canvas {
+  opacity: 1;
 }
-a.poster {
-  transition: transform 0.4s var(--ease-out), box-shadow 0.4s var(--ease-out);
-}
-a.poster .poster__status {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  a.poster:hover {
-    transform: translateY(-6px) rotate(-0.6deg);
-    box-shadow: 0 14px 28px rgb(16 20 10 / 0.22);
-  }
-}
-/* not ready yet: the picture fades into its card */
-.poster--soon .poster__art::after {
-  content: '';
+.cloth .towels {
   position: absolute;
   inset: 0;
-  background: var(--mount);
+  overflow: clip;
+  overflow-clip-margin: 60px;
+}
+.cloth .towels li {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--w);
+}
+.cloth .towel__art {
+  height: var(--h);
+  opacity: 0;
+}
+.cloth .towel__status {
+  text-align: center;
+  transform: translateY(var(--drop, 0));
+}
+.cloth .towel:focus-visible {
+  outline: none;
+}
+.cloth .towel:focus-visible .towel__status {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+.cloth .towel__about {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* ---- plain pictures, where there's no WebGL ---- */
+html:not(.cloth) .wall {
+  overflow-x: auto;
+}
+html:not(.cloth) .towels {
+  display: flex;
+  gap: 40px;
+  width: max-content;
+  padding: 8px var(--gutter);
+}
+html:not(.cloth) .towels li {
+  width: clamp(220px, calc((100svh - 420px) * 0.64), 320px);
+}
+html:not(.cloth) .towel--soon .towel__art {
   opacity: 0.55;
 }
-.poster--soon .poster__status {
-  color: #6b6454;
+html:not(.cloth) .towel__about {
+  margin: 8px 0 0;
+  font-size: 15px;
+  line-height: 1.35;
+}
+html:not(.cloth) .arrow {
+  display: none;
 }
 
 .foot {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -192,6 +275,20 @@ a.poster .poster__status {
   text-decoration: underline;
 }
 
+@media (max-width: 900px) {
+  .summary {
+    position: static;
+    order: 1;
+    width: auto;
+    max-width: 38em;
+    min-height: 4.05em;
+    margin: 0 var(--gutter) 12px;
+    font-size: 16px;
+  }
+  .foot {
+    order: 2;
+  }
+}
 @media (max-width: 600px) {
   :root {
     --gutter: 20px;
@@ -203,28 +300,22 @@ a.poster .poster__status {
   .logo {
     width: 196px;
   }
-  .arrows {
-    display: none;
-  }
-  .wall {
-    overflow: visible;
-  }
-  .posters {
-    flex-direction: column;
-    gap: 24px;
-    width: auto;
-  }
-  .posters li {
-    width: 100%;
+  .arrow {
+    width: 44px;
+    height: 44px;
+    margin-top: -22px;
   }
   .foot {
     flex-direction: column;
-    padding-block: 40px 48px;
+    gap: 4px;
+    padding-block: 8px 24px;
+    font-size: 16px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  html,
-  body {
+  .summary,
+  .summary.on,
+  .arrow {
     transition: none;
   }
 }

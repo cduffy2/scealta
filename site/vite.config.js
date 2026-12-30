@@ -2,39 +2,35 @@ import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
-import { stories, salmonPaths } from './src/stories.js';
+import { stories, salmonPaths, towelSrc } from './src/stories.js';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 
 // A text in both languages: landing.js swaps it when the reader changes language.
-const both = (tag, cls, en, ga) => `<${tag} class="${cls}" data-en="${en}" data-ga="${ga}">${en}</${tag}>`;
+const both = (tag, cls, t) => `<${tag} class="${cls}" data-en="${t.en}" data-ga="${t.ga}">${t.en}</${tag}>`;
+const attr = (name, t) => `${name}="${t.en}" data-${name}-en="${t.en}" data-${name}-ga="${t.ga}"`;
 
-function poster({ id, en, ga, tagline, paths }, i) {
-  const src = (type) => [620, 930].map((w) => `/images/posters/${id}-${w}.${type} ${w}w`).join(', ');
-  const sizes = '(max-width: 600px) calc(100vw - 60px), 310px';
-  const load = i === 0 ? 'fetchpriority="high"' : i > 3 ? 'loading="lazy"' : '';
+// The pictures are what shows without WebGL. With it, cloth.js draws the towels and these stay
+// as the links, labels and descriptions.
+function towel({ id, title, about, paths }, i) {
+  const src = { en: towelSrc(id, 'en'), ga: towelSrc(id, 'ga') };
   const inner = `
-          <picture class="poster__art">
-            <source type="image/avif" srcset="${src('avif')}" sizes="${sizes}" />
-            <img src="/images/posters/${id}-620.webp" srcset="${src('webp')}" sizes="${sizes}" width="620" height="910" alt="${ga}. ${tagline}." ${load} />
-          </picture>
-          <span class="poster__caption">
-            ${both('span', 'poster__title', en, ga)}
-            ${paths ? both('span', 'poster__status', 'Read the story', 'Léigh an scéal') : both('span', 'poster__status', 'Coming soon', 'Ag teacht go luath')}
-          </span>`;
-  return paths
-    ? `<li><a class="poster" href="${paths.en}" data-href-en="${paths.en}" data-href-ga="${paths.ga}">${inner}</a></li>`
-    : `<li><div class="poster poster--soon">${inner}</div></li>`;
+          <img class="towel__art" ${attr('src', src)} ${attr('alt', title)} width="720" height="1124" draggable="false" ${i > 3 ? 'loading="lazy"' : ''} />
+          ${paths ? both('span', 'towel__status', { en: 'Read the story', ga: 'Léigh an scéal' }) : both('span', 'towel__status', { en: 'Coming soon', ga: 'Ag teacht go luath' })}`;
+  return `<li data-story="${id}">
+        ${paths ? `<a class="towel" ${attr('href', paths)} draggable="false">${inner}</a>` : `<div class="towel towel--soon">${inner}</div>`}
+          ${both('p', 'towel__about', about)}
+        </li>`;
 }
 
-// Puts the logo and the posters into the pages, so they're there before any script runs.
+// Puts the logo and the towels into the pages, so they're there before any script runs.
 const partials = {
   name: 'partials',
   transformIndexHtml: {
     order: 'pre',
     async handler(html) {
       const logo = (await readFile(path.join(root, 'src/logo.svg'), 'utf8')).trim();
-      return html.replaceAll('<!-- logo -->', logo).replace('<!-- posters -->', stories.map(poster).join('\n        '));
+      return html.replaceAll('<!-- logo -->', logo).replace('<!-- towels -->', stories.map(towel).join('\n        '));
     },
   },
 };
@@ -52,7 +48,7 @@ const irishAddress = {
   },
   async writeBundle({ dir }) {
     const html = await readFile(path.join(dir, `${salmonPaths.en}.html`), 'utf8');
-    const { en, ga } = stories[0];
+    const { en, ga } = stories[0].title;
     const swaps = [
       ['<html lang="en"', '<html lang="ga"'],
       [`<title>${en} ·`, `<title>${ga} ·`],

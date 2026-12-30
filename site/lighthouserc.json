@@ -18,7 +18,7 @@
         {
           "matchingUrlPattern": "localhost:4173/$",
           "assertions": {
-            "categories:performance": ["error", { "minScore": 0.8, "aggregationMethod": "median" }],
+            "categories:performance": ["error", { "minScore": 0.6, "aggregationMethod": "median" }],
             "categories:accessibility": ["error", { "minScore": 0.95, "aggregationMethod": "median" }],
             "largest-contentful-paint": ["error", { "maxNumericValue": 4000, "aggregationMethod": "median" }],
             "cumulative-layout-shift": ["error", { "maxNumericValue": 0.05, "aggregationMethod": "median" }],

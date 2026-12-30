@@ -13,28 +13,28 @@
   <body>
     <header class="masthead">
       <h1 class="masthead__logo"><!-- logo --><span class="visually-hidden">Scéalta.ie</span></h1>
-      <div class="segmented" role="group" aria-label="Language" data-aria-en="Language" data-aria-ga="Teanga">
+      <div class="segmented" role="group" aria-label="Language" data-aria-label-en="Language" data-aria-label-ga="Teanga">
         <button type="button" class="segmented__item" data-lang="ga" aria-pressed="false" lang="ga"><span>GA</span></button>
         <button type="button" class="segmented__item" data-lang="en" aria-pressed="true" lang="en"><span>EN</span></button>
       </div>
-      <div class="arrows" hidden>
-        <button type="button" class="arrow" data-step="-1" aria-label="Earlier stories" data-aria-en="Earlier stories" data-aria-ga="Scéalta roimhe seo">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19-7-7 7-7M19 12H5" /></svg>
-        </button>
-        <button type="button" class="arrow" data-step="1" aria-label="More stories" data-aria-en="More stories" data-aria-ga="Tuilleadh scéalta">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
-        </button>
-      </div>
     </header>
 
-    <main class="wall" aria-label="Stories" data-aria-en="Stories" data-aria-ga="Scéalta">
-      <ul class="posters" role="list">
-        <!-- posters -->
+    <p class="summary" aria-hidden="true"></p>
+
+    <main class="wall" aria-label="Stories" data-aria-label-en="Stories" data-aria-label-ga="Scéalta">
+      <ul class="towels" role="list">
+        <!-- towels -->
       </ul>
+      <button type="button" class="arrow arrow--back" disabled aria-label="Earlier stories" data-aria-label-en="Earlier stories" data-aria-label-ga="Scéalta roimhe seo">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7" /></svg>
+      </button>
+      <button type="button" class="arrow arrow--next" disabled aria-label="More stories" data-aria-label-en="More stories" data-aria-label-ga="Tuilleadh scéalta">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7" /></svg>
+      </button>
     </main>
 
     <footer class="foot">
-      <p><span data-en="Made with" data-ga="Déanta le">Made with</span> <span role="img" aria-label="love" data-aria-en="love" data-aria-ga="grá">❤️</span> <span data-en="by" data-ga="ag">by</span> <a href="https://duff.work" target="_blank" rel="noopener">Ciarán Duffy</a></p>
+      <p><span data-en="Made with" data-ga="Déanta le">Made with</span> <span role="img" aria-label="love" data-aria-label-en="love" data-aria-label-ga="grá">❤️</span> <span data-en="by" data-ga="ag">by</span> <a href="https://duff.work" target="_blank" rel="noopener">Ciarán Duffy</a></p>
       <a class="foot__mail" href="mailto:hello@scealta.ie">hello@scealta.ie</a>
     </footer>
 

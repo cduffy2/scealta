@@ -23,9 +23,12 @@ npm run build      # production build in site/dist
 | `/salmon-of-knowledge` | The Salmon, in English |
 | `/an-bradan-feasa` | The same page in Irish (`site/vite.config.js` makes the copy) |
 
-To change a story's title, edit `site/src/stories.js`. The lettering on its poster is part of the
-picture, so also export the poster from Figma to `assets/posters` (930 x 1365) and run
-`cd site && npm run posters`.
+The stories hang as tea towels on a washing line (`site/src/cloth.js`, WebGL 2). Without a
+graphics chip they show as plain pictures.
+
+To change a story's title, edit `site/src/stories.js`. The lettering on its towel is part of the
+picture, one per language, so also change it in the Figma section "Tea towels · English and
+Irish", export both frames at 3x to `assets/towels`, and run `cd site && npm run towels`.
 
 ### Fonts
 
