@@ -49,7 +49,7 @@ export const strings = {
     home: 'Scéalta.ie, gach scéal',
     allStories: 'Gach scéal',
     begin: 'Scrollaigh le tosú',
-    salmonAlt: 'Bradán ársa i línte míne glasa lonracha, a shúil ina pointe amháin dearg.',
+    salmonAlt: 'Bradán ársa i línte míne glasa lonracha, a shúil ina pointe dearg amháin.',
     scroll: 'Scrollaigh',
     keepScrolling: 'Lean ort ag scrollú',
     // scene text in Irish still to be translated; the Irish title stands in for now

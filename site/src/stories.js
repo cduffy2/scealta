@@ -10,7 +10,7 @@ export const stories = [
     title: { en: 'The Salmon of Knowledge', ga: 'An Bradán Feasa' },
     about: {
       en: 'A salmon has eaten the nuts of wisdom. An old poet waits seven years to catch him, and a boy gets the first taste.',
-      ga: 'D’ith bradán cnónna na heagna. Fanann seanfhile seacht mbliana lena bhreith, ach is buachaill a fhaigheann an chéad bhlas.',
+      ga: 'D’ith bradán cnónna an fheasa. Fanann seanfhile seacht mbliana le breith air, ach is buachaill a fhaigheann an chéad bhlas.',
     },
     inks: ['#b9d94a', '#ef6b2a', '#122814'],
     page: '#0c120b',
@@ -21,7 +21,7 @@ export const stories = [
     title: { en: 'The Children of Lir', ga: 'Oidhe Chlainne Lir' },
     about: {
       en: 'Four children are turned into swans by their stepmother. They have nine hundred years to spend on the water.',
-      ga: 'Déanann a leasmháthair ealaí de cheathrar páistí. Tá naoi gcéad bliain le caitheamh acu ar an uisce.',
+      ga: 'Cuireann a leasmháthair ceathrar páistí i riocht ealaí. Tá naoi gcéad bliain le caitheamh acu ar an uisce.',
     },
     inks: ['#3062b5', '#0c1c42', '#e86d38'],
     page: '#0b1a3e',
@@ -43,7 +43,7 @@ export const stories = [
     title: { en: 'Deirdre of the Sorrows', ga: 'Deirdre an Bhróin' },
     about: {
       en: 'Before Deirdre is born, a druid says men will die over her. A king wants her anyway, and she wants someone else.',
-      ga: 'Sula saolaítear Deirdre, deir draoi go bhfaighidh fir bás mar gheall uirthi. Tá rí á hiarraidh mar sin féin, ach is fear eile atá uaithi.',
+      ga: 'Sula saolaítear Deirdre, deir draoi go bhfaighidh fir bás mar gheall uirthi. Tá rí ag iarraidh í a phósadh mar sin féin, ach is fear eile atá uaithi.',
     },
     inks: ['#becbce', '#d02725', '#131113'],
     page: '#101012',
@@ -51,10 +51,10 @@ export const stories = [
   },
   {
     id: 'setanta',
-    title: { en: 'The boy who became Cú Chulainn', ga: 'An chaoi a fuair Cú Chulainn a ainm' },
+    title: { en: 'The boy who became Cú Chulainn', ga: 'Mar a fuair Cú Chulainn a ainm' },
     about: {
       en: 'A boy turns up late to a feast and has to fight the guard dog. He ends up taking its job, and its name.',
-      ga: 'Tagann buachaill déanach chuig féasta agus bíonn air troid leis an gcú faire. Faigheann sé post an chon sa deireadh, agus a hainm.',
+      ga: 'Tagann buachaill déanach chuig féasta agus bíonn air troid leis an gcú faire. Sa deireadh, tógann sé áit an chú, agus a ainm chomh maith.',
     },
     inks: ['#5a36b4', '#e8c98a', '#e86a39'],
     patchAt: [0.33, 0.19],
@@ -66,7 +66,7 @@ export const stories = [
     title: { en: 'The Cattle Raid of Cooley', ga: 'Táin Bó Cúailnge' },
     about: {
       en: 'Queen Medb wants a bull to match her husband’s. She marches an army into Ulster to get it, and one young man stands in the way.',
-      ga: 'Tá tarbh ón mBanríon Medb atá chomh maith le tarbh a fir. Téann sí go hUlaidh le harm chun é a fháil, agus níl ach fear óg amháin sa bhealach uirthi.',
+      ga: 'Tá tarbh ón mBanríon Méabh atá chomh maith le tarbh a fir chéile. Téann sí go hUlaidh le harm chun é a fháil, agus níl ach fear óg amháin sa bhealach uirthi.',
     },
     inks: ['#e23a1c', '#f4be6a', '#1d0605'],
     patchAt: [0.68, 0.62],
@@ -78,7 +78,7 @@ export const stories = [
     title: { en: 'The Eye of Balor', ga: 'Balor na Súile Nimhe' },
     about: {
       en: 'One look from Balor’s eye can kill an army. He has been told his own grandson will be the end of him.',
-      ga: 'Maraíonn súil Bhalair arm iomlán le haon amharc amháin. Tá sé ráite leis gurb é a gharmhac féin a chuirfidh deireadh leis.',
+      ga: 'Maraíonn súil Bhalair arm iomlán le haon amharc amháin. Tá sé sa tairngreacht gurb é a gharmhac féin a chuirfidh deireadh leis.',
     },
     inks: ['#0d5c57', '#eba23d', '#df4b25'],
     patchAt: [0.68, 0.66],
